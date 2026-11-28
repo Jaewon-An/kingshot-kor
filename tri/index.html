@@ -86,6 +86,8 @@
   .lane li.w { background: var(--ours-soft); font-weight: 700; }
   .lane li .p { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
   .lane li select { padding: 1px 2px; font-size: .78rem; }
+  .lane .subh { margin: 10px 0 4px; font-size: .78rem; font-weight: 700; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; }
+  .lane li.sub { background: transparent; border: 1px dashed var(--line); color: var(--muted); }
   .tag { font-size: .7rem; font-weight: 700; color: var(--accent); }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .stat { background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; }
@@ -439,11 +441,15 @@
   const fmtP = p => p.toFixed(1) + 'M';
   const LG = () => LEGS[leg] || { leaders: [], play: [], sub: [] };
   const players = () => LG().play.map(n => MEM.get(n) || { n, r: 0, p: 0 }).sort((a, b) => b.p - a.p);
+  const subs = () => LG().sub.map(n => MEM.get(n) || { n, r: 0, p: 0 }).sort((a, b) => b.p - a.p);
   const leads = () => new Set(players().slice(0, 6).map(m => m.n));   // ★ 레인 리더 = 군단에서 가장 강한 6명 (레인마다 2명)
   function autoLanes() {
     const ps = players(), ld = leads(), sums = { L: 0, C: 0, R: 0 }, out = {};
     for (const grp of [ps.filter(m => ld.has(m.n)), ps.filter(m => !ld.has(m.n))])
       grp.forEach(m => { const k = LANES.slice().sort((a, b) => sums[a] - sums[b])[0]; out[m.n] = k; sums[k] += m.p; });
+    // 대체 인원: 레인마다 수가 고르게(적은 레인 먼저), 같으면 대체 전투력 합이 작은 레인으로 — 강한 대체부터
+    const cnt = { L: 0, C: 0, R: 0 }, ssum = { L: 0, C: 0, R: 0 };
+    subs().forEach(m => { const k = LANES.slice().sort((a, b) => cnt[a] - cnt[b] || ssum[a] - ssum[b])[0]; out[m.n] = k; cnt[k]++; ssum[k] += m.p; });
     return out;
   }
   const laneKey = () => 'tri_lanes' + leg;
@@ -455,21 +461,26 @@
     $('#legStats').innerHTML = [[L('Playing', '참전'), ps.length], [L('Subs', '대체'), g.sub.length], [L('Top power', '최고 전투력'), ps.length ? fmtP(ps[0].p) : '—']]
       .map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
     $('#legLeaders').textContent = g.leaders.join(', ');
-    $('#legSubs').textContent = g.sub.map(n => n + (MEM.get(n) ? ' ' + fmtP(MEM.get(n).p) : '')).join(', ');
+    const ss = subs();
+    $('#legSubs').textContent = ss.map(m => m.n + ' (' + laneName(lanes[m.n]) + ')').join(', ');
+    const sel = (m, k) => `<select data-n="${esc(m.n)}" aria-label="lane">${LANES.map(x => `<option value="${x}"${x === k ? ' selected' : ''}>${laneName(x)}</option>`).join('')}</select>`;
     $('#lanes').innerHTML = LANES.map(k => {
-      const ms = ps.filter(m => lanes[m.n] === k), sum = ms.reduce((s, m) => s + m.p, 0);
+      const ms = ps.filter(m => lanes[m.n] === k), sum = ms.reduce((s, m) => s + m.p, 0), sb = ss.filter(m => lanes[m.n] === k);
       return `<div class="card lane"><h3>${laneName(k)} <small>${ms.length}${L('', '명')} · ${fmtP(sum)}</small></h3><ul>${ms.map(m =>
-        `<li class="${ld.has(m.n) ? 'w' : ''}"><span>${ld.has(m.n) ? '★ ' : ''}${esc(m.n)}${g.leaders.includes(m.n) ? ` <span class="tag">${L('CMD', '군단장')}</span>` : ''}</span><span class="p">${fmtP(m.p)}</span>
-        <select data-n="${esc(m.n)}" aria-label="lane">${LANES.map(x => `<option value="${x}"${x === k ? ' selected' : ''}>${laneName(x)}</option>`).join('')}</select></li>`).join('')}</ul></div>`;
+        `<li class="${ld.has(m.n) ? 'w' : ''}"><span>${ld.has(m.n) ? '★ ' : ''}${esc(m.n)}${g.leaders.includes(m.n) ? ` <span class="tag">${L('CMD', '군단장')}</span>` : ''}</span><span class="p">${fmtP(m.p)}</span>${sel(m, k)}</li>`).join('')}</ul>` +
+        (sb.length ? `<div class="subh">${L('Subs', '대체')} ${sb.length}</div><ul>${sb.map(m => `<li class="sub"><span>${esc(m.n)}</span><span class="p">${fmtP(m.p)}</span>${sel(m, k)}</li>`).join('')}</ul>` : '') + `</div>`;
     }).join('');
-    $('#lanes').querySelectorAll('select').forEach(s => s.onchange = () => { const n = ps.find(m => esc(m.n) === s.dataset.n).n; const saved = LS.get(laneKey(), {}); saved[n] = s.value; LS.set(laneKey(), saved); renderLegion(); });
+    $('#lanes').querySelectorAll('select').forEach(s => s.onchange = () => { const n = [...ps, ...ss].find(m => esc(m.n) === s.dataset.n).n; const saved = LS.get(laneKey(), {}); saved[n] = s.value; LS.set(laneKey(), saved); renderLegion(); });
     $('#captains').innerHTML = ps.slice(0, 10).map((m, i) => `<span class="chip"><b>${i + 1}</b> ${esc(m.n)}</span>`).join('');
   }
   function lineupText() {
     const g = LG(), ps = players(), ld = leads(), lanes = lanesNow();
     const out = [L(`[Tri-Alliance · Legion ${leg}] `, `[3대 연맹전 · 군단 ${leg}] `) + ps.length + L(' players', '명') + ' · ' + L('CMD ', '군단장 ') + g.leaders.join(', ')];
-    for (const k of LANES) out.push(laneName(k) + ': ' + ps.filter(m => lanes[m.n] === k).map(m => (ld.has(m.n) ? '★' : '') + m.n).join(', '));
-    out.push(L('Subs: ', '대체: ') + g.sub.join(', '));
+    const ss = subs();
+    for (const k of LANES) {
+      const sb = ss.filter(m => lanes[m.n] === k).map(m => m.n);
+      out.push(laneName(k) + ': ' + ps.filter(m => lanes[m.n] === k).map(m => (ld.has(m.n) ? '★' : '') + m.n).join(', ') + (sb.length ? L(' / subs: ', ' / 대체: ') + sb.join(', ') : ''));
+    }
     out.push(L('Captains: ', '캡틴: ') + ps.slice(0, 8).map(m => m.n).join(' > '));
     out.push(L('★ = lane lead — follow your lane\'s ★. Low power: marches 1–2, keep 3 in reserve!', '★ = 레인 리더 — 같은 레인 ★를 따라가기. 전투력 낮은 분은 1·2부대만, 3부대 대기!'));
     return out.join('\n');

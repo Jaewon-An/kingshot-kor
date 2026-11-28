@@ -24,10 +24,10 @@ window.TRI_MEMBERS = [
   ['Paulao', 1, 12.7, 1440], ['Dunkin Donuts', 1, 12.3, 672], ['Salih197', 1, 10.6, 624],
 ];
 
-// 군단 1 참전 인원 — 2026-11-28 게임 "군단 1 참전 인원" 창(참전 30/30 · 대체 3/10, 군단장 아이쿵 · 예서네)
+// 군단 1 참전 인원 — 2026-11-28 게임 "군단 1 참전 인원" 창(참전 30/30 · 대체 3/10, 군단장 아이쿵 · 예서네). Khan은 사용자 지시로 참전에서 뺌(29명)
 window.TRI_LEGION1 = {
   leaders: ['아이쿵', '예서네'],
-  play: ['ICE', 'CIAO', 'Khan', 'Haaland', 'tang', '무명자', 'ZERO', '샹크스', '설악산', 'OBey', 'Mercury',
+  play: ['ICE', 'CIAO', 'Haaland', 'tang', '무명자', 'ZERO', '샹크스', '설악산', 'OBey', 'Mercury',
     '아이쿵', 'JiNa_L', '예서네', '울랄라라', '깡이야', 'citrusshine', 'ky590111', '털푸가이', 'Abd',
     '도토리', 'SparkDon', 'bluesnow', 'ISR', 'Latte', '임꺽정', '孟孟孟', '敦寧殿下', 'Maurice432', 'CHIU'],
   sub: ['Vyra', 'Eaa', '원당역딸기코'],
