@@ -5,427 +5,295 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e9ece6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111513" media="(prefers-color-scheme: dark)">
-<title>3대 연맹전 전체 지휘자 운영판 · Tri-Alliance Clash Commander · KOR</title>
-<meta name="description" content="3대 연맹전(Tri-Alliance Clash) 전체 지휘자용 운영판 — 단계별 할 일, 역할 분담, 점수·에너지 숫자, 운영 시뮬레이터(경기 시계 · 점수 예측).">
-<meta property="og:title" content="3대 연맹전 전체 지휘자 운영판 · Tri-Alliance Clash Commander">
-<meta property="og:description" content="단계별 할 일 · 역할 분담 · 점수 예측 시뮬레이터 / Phase calls, roles and a score simulator for the overall commander.">
+<title>Tri-Alliance Clash Commander · KOR</title>
+<meta name="description" content="Tri-Alliance Clash command board for the overall commander — live phase clock, Legion 1 lanes, score projection and a short guide. Korean / English.">
+<meta property="og:title" content="Tri-Alliance Clash Commander · KOR">
+<meta property="og:description" content="Phase clock, Legion 1 lanes, score projection · 3대 연맹전 지휘 운영판">
 <style>
-  /* /tri — 3대 연맹전(Tri-Alliance Clash) 전체 지휘자용 운영판. 기본 English, 한국어 전환(?lang=ko, localStorage tri_lang).
-     내용 출처: 유게플TV y0LiXKwlYC0 · WOSKing 2C2x4dbCy6E · Strat Game Sloth rDhoS5HQEEs (자막 기준, 2026-11-28 정리) */
+  /* /tri — 3대 연맹전(Tri-Alliance Clash) 전체 지휘자 운영판. 탭 4개(지금 · 군단 1 · 점수 · 가이드), 기본 English(?lang=ko, localStorage tri_lang).
+     내용 출처: 유게플TV y0LiXKwlYC0 · WOSKing 2C2x4dbCy6E · Strat Game Sloth rDhoS5HQEEs. 명단은 members.js(게임 화면에서 읽음). */
   :root { --bg: #e9ece6; --panel: #f6f7f3; --panel2: #eef1ea; --ink: #1b231e; --muted: #5a665e; --line: #cdd5ca; --accent: #94600f; --accent-soft: #f1e4cb;
-    --ours: #2f5f9e; --ours-soft: #dde7f5; --enemy: #b23a3a; --good: #2e7a4a; --good-soft: #dcefe2; --warn: #a3471b;
+    --ours: #2f5f9e; --ours-soft: #dde7f5; --good: #2e7a4a; --good-soft: #dcefe2; --bad: #b23a3a;
     --p-prep: #8a8f86; --p-seize: #4f8a5b; --p-garrison: #3d6fa8; --p-temple: #a36a1f; color-scheme: light; }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg: #111513; --panel: #181d1a; --panel2: #1e2420; --ink: #e2e7df; --muted: #97a39a; --line: #2b332e; --accent: #d6a24a; --accent-soft: #2c2415;
-      --ours: #8cb4ec; --ours-soft: #1b2738; --enemy: #ec8f8f; --good: #7fcf98; --good-soft: #17281d; --warn: #eb9a6c;
+    :root { --bg: #111513; --panel: #181d1a; --panel2: #1e2420; --ink: #e2e7df; --muted: #97a39a; --line: #2b332e; --accent: #d6a24a; --accent-soft: #2c2415;
+      --ours: #8cb4ec; --ours-soft: #1b2738; --good: #7fcf98; --good-soft: #17281d; --bad: #ec8f8f;
       --p-prep: #6f746c; --p-seize: #5f9e6b; --p-garrison: #5385c0; --p-temple: #c1873a; color-scheme: dark; }
   }
-
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.55; font-size: 16px;
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; font-size: 16px;
     font-family: "IBM Plex Sans", "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
   html[data-lang="en"] .ko, html[data-lang="ko"] .en { display: none !important; }
-  .page { max-width: 1120px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 48px max(14px, env(safe-area-inset-left)); }
-
-  header.top { display: grid; gap: 6px; margin-bottom: 14px; }
-  .bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .eyebrow { margin: 0; color: var(--accent); font-weight: 700; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
-  h1 { margin: 0; font-size: 1.7rem; line-height: 1.2; text-wrap: balance; }
-  .lead { margin: 4px 0 0; font-size: 1.04rem; max-width: 760px; }
-  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--panel); }
-  .seg button { border: 0; background: transparent; color: var(--ink); font: inherit; font-size: .9rem; padding: 6px 14px; cursor: pointer; }
-  .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 700; }
-  nav.toc { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 18px; }
-  nav.toc a { text-decoration: none; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: .88rem; }
-  nav.toc a:hover { border-color: var(--accent); }
-
-  h2 { margin: 34px 0 12px; font-size: 1.25rem; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-  h2 small { color: var(--muted); font-weight: 400; font-size: .85rem; }
-  h3 { margin: 0 0 8px; font-size: 1.02rem; }
-  p { margin: 0 0 10px; }
+  .page { max-width: 860px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 40px max(12px, env(safe-area-inset-left)); }
+  button, input, select { font: inherit; color: inherit; }
   a { color: var(--accent); }
-  .muted { color: var(--muted); }
-  .small { font-size: .86rem; }
-  .num { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); } .small { font-size: .86rem; } .num { font-variant-numeric: tabular-nums; }
 
-  .grid { display: grid; gap: 12px; }
-  @media (min-width: 900px) { .sim { grid-template-columns: 1.05fr 1fr; } .sim .wide { grid-column: 1 / -1; } }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
+  /* 머리 · 탭 */
+  header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  h1 { margin: 0; font-size: 1.25rem; line-height: 1.2; }
+  h1 small { display: block; color: var(--accent); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--panel); flex: none; }
+  .seg button { border: 0; background: transparent; padding: 5px 12px; cursor: pointer; font-size: .85rem; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 700; }
+  nav.tabs { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px 0; background: var(--bg); }
+  nav.tabs button { border: 1px solid var(--line); background: var(--panel); border-radius: 9px; padding: 9px 4px; cursor: pointer; font-weight: 600; font-size: .92rem; }
+  nav.tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  section[role="tabpanel"] { display: grid; gap: 10px; }
+  section[hidden] { display: none; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; }
+  h2 { margin: 0 0 8px; font-size: 1.02rem; }
+  .b { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 7px 12px; cursor: pointer; font-size: .9rem; }
+  .b:hover { border-color: var(--accent); }
+  .b.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
-  /* 경기 시계 */
-  .clock-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .clock-time { font-size: 2.6rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
-  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; color: #fff; font-weight: 700; font-size: .85rem; }
-  .next { margin-top: 4px; font-size: .95rem; }
-  .next b { font-variant-numeric: tabular-nums; }
-  .phasebar { position: relative; display: flex; height: 30px; margin: 14px 0 4px; border-radius: 6px; overflow: hidden; font-size: .72rem; color: #fff; font-weight: 700; }
-  .phasebar div { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; padding: 0 3px; }
-  .phasebar .cursor { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; background: var(--ink); border-radius: 2px; padding: 0; box-shadow: 0 0 0 2px var(--panel); }
-  .ticks { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-  input[type="range"] { width: 100%; margin: 10px 0 4px; accent-color: var(--accent); }
-  .ctrl { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
-  button.b, .ctrl select, .ctrl input[type="time"] { font: inherit; font-size: .88rem; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 7px; padding: 6px 10px; cursor: pointer; }
-  button.b:hover { border-color: var(--accent); }
-  button.b.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
-  button.b.on { background: var(--accent-soft); border-color: var(--accent); }
-  .ctrl .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
-  .live-note { font-size: .82rem; color: var(--muted); margin-top: 6px; }
-
-  /* 지금 할 일 */
-  .goal { margin: 0 0 10px; padding: 8px 10px; background: var(--accent-soft); border-radius: 7px; font-weight: 600; }
-  ul.tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-  ul.tasks li { display: grid; grid-template-columns: 22px 1fr; gap: 6px; align-items: start; }
-  ul.tasks input { margin-top: 4px; width: 16px; height: 16px; accent-color: var(--good); }
+  /* 지금 */
+  .clock { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: center; }
+  .clock .t { font-size: 3rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; grid-row: span 2; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; color: #fff; font-weight: 700; font-size: .9rem; }
+  .next { font-size: .95rem; } .next b { font-variant-numeric: tabular-nums; }
+  .bar { position: relative; display: flex; height: 10px; border-radius: 5px; overflow: visible; margin: 14px 0 4px; }
+  .bar div { height: 100%; } .bar div:first-child { border-radius: 5px 0 0 5px; } .bar div:nth-child(4) { border-radius: 0 5px 5px 0; }
+  .bar .cur { position: absolute; top: -5px; width: 4px; height: 20px; margin-left: -2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--panel); }
+  .ticks { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); }
+  .goal { margin: 0 0 10px; padding: 8px 10px; background: var(--accent-soft); border-radius: 8px; font-weight: 600; }
+  ul.tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+  ul.tasks li label { display: grid; grid-template-columns: 22px 1fr; gap: 6px; cursor: pointer; }
+  ul.tasks input { margin-top: 4px; width: 17px; height: 17px; accent-color: var(--good); }
   ul.tasks li.done span { color: var(--muted); text-decoration: line-through; }
-  ul.tasks .who { display: inline-block; font-size: .72rem; font-weight: 700; border-radius: 4px; padding: 0 5px; margin-right: 4px; vertical-align: 1px; }
-  .who.w { background: #f3d9d9; color: #8d2a2a; } .who.m { background: #dce8f6; color: #1f4f87; } .who.f { background: #dcefe2; color: #23633b; } .who.c { background: var(--accent-soft); color: var(--accent); }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .who.w { background: #3a2020; color: #f2a9a9; } :root:not([data-theme="light"]) .who.m { background: #1b2738; color: #9cc0ee; } :root:not([data-theme="light"]) .who.f { background: #17281d; color: #8fd5a6; } }
-  .call { margin-top: 12px; }
-  .call textarea { width: 100%; min-height: 84px; resize: vertical; font: inherit; font-size: .9rem; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); padding: 8px; }
-  .call .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .who { display: inline-block; font-size: .72rem; font-weight: 700; border-radius: 4px; padding: 0 5px; margin-right: 4px; vertical-align: 1px; background: var(--panel2); color: var(--muted); }
+  .call { display: grid; gap: 6px; margin-top: 12px; }
+  .call p { margin: 0; padding: 10px; background: var(--bg); border: 1px dashed var(--line); border-radius: 8px; font-size: .92rem; }
+  ol.cues { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  ol.cues li { display: grid; grid-template-columns: 52px 1fr auto; gap: 8px; padding: 6px 8px; border-radius: 6px; font-size: .92rem; }
+  ol.cues .t { font-weight: 700; font-variant-numeric: tabular-nums; }
+  ol.cues .in { color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums; }
+  ol.cues li.soon { background: var(--accent-soft); } ol.cues li.now { background: var(--good-soft); } ol.cues li.past { color: var(--muted); }
+  details { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 10px; }
+  details summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  input[type="time"], input[type="number"], input[type="text"], select { border: 1px solid var(--line); border-radius: 7px; background: var(--bg); padding: 5px 8px; }
 
-  ol.events { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-  ol.events li { display: grid; grid-template-columns: 56px 1fr auto; gap: 8px; padding: 6px 8px; border-radius: 6px; align-items: baseline; font-size: .92rem; }
-  ol.events li .t { font-weight: 700; font-variant-numeric: tabular-nums; }
-  ol.events li .in { color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  ol.events li.past { color: var(--muted); }
-  ol.events li.past .t { text-decoration: line-through; font-weight: 400; }
-  ol.events li.soon { background: var(--accent-soft); }
-  ol.events li.now { background: var(--good-soft); }
+  /* 군단 1 */
+  .lanes { display: grid; gap: 10px; }
+  @media (min-width: 680px) { .lanes { grid-template-columns: repeat(3, 1fr); } }
+  .lane h3 { margin: 0 0 6px; font-size: 1rem; display: flex; justify-content: space-between; align-items: baseline; }
+  .lane h3 small { color: var(--muted); font-weight: 400; font-size: .8rem; }
+  .lane ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .lane li { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; padding: 5px 8px; border-radius: 7px; background: var(--bg); font-size: .92rem; }
+  .lane li.w { background: var(--ours-soft); font-weight: 700; }
+  .lane li .p { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+  .lane li select { padding: 1px 2px; font-size: .78rem; }
+  .tag { font-size: .7rem; font-weight: 700; color: var(--accent); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; }
+  .stat .k { color: var(--muted); font-size: .76rem; } .stat .v { font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 3px 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: .88rem; }
+  .chip b { color: var(--accent); }
 
-  /* 점수 예측 */
+  /* 점수 */
   table { border-collapse: collapse; width: 100%; font-size: .92rem; }
-  th, td { padding: 6px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
-  th { font-size: .78rem; color: var(--muted); font-weight: 600; }
-  td.r, th.r { text-align: right; }
-  .tbl { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .score input[type="text"], .score input[type="number"], .helper input[type="number"] { font: inherit; font-size: .92rem; width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); padding: 5px 7px; font-variant-numeric: tabular-nums; }
-  .score td.name input { min-width: 74px; }
-  .score td input[type="number"] { min-width: 92px; text-align: right; }
+  th, td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { font-size: .76rem; color: var(--muted); font-weight: 600; }
+  .r { text-align: right; }
+  .score input[type="number"] { width: 100%; min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  .score th, .score td:first-child { white-space: nowrap; }
+  .score td.n input { text-align: left; }
   .score tr.us td { background: var(--ours-soft); }
   .rank { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-weight: 700; font-size: .8rem; background: var(--panel2); border: 1px solid var(--line); }
   .rank.r1 { background: #d6a83a; border-color: #d6a83a; color: #fff; }
-  .verdict { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--panel2); border-left: 4px solid var(--accent); }
-  .verdict b { font-variant-numeric: tabular-nums; }
-  .rem { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; font-size: .9rem; }
-  .rem input { width: 80px !important; }
-  .scen td.best { font-weight: 700; }
+  .verdict { margin: 10px 0 0; padding: 10px 12px; border-radius: 9px; background: var(--panel2); border-left: 4px solid var(--accent); }
   .scen td.us { color: var(--ours); font-weight: 700; }
 
-  .helper .hrow { display: grid; grid-template-columns: 1fr 76px 84px; gap: 6px; align-items: center; margin-bottom: 6px; font-size: .9rem; }
-  .helper .hrow.head { font-size: .76rem; color: var(--muted); margin-bottom: 2px; }
-  .out { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-  .stat { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
-  .stat .k { color: var(--muted); font-size: .78rem; }
-  .stat .v { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .two { display: grid; gap: 12px; }
-  @media (min-width: 700px) { .two { grid-template-columns: 1fr 1fr; } }
-
-  /* 단계 흐름 */
-  .flow { display: grid; gap: 12px; }
-  .phase { background: var(--panel); border: 1px solid var(--line); border-left: 6px solid var(--pc, var(--accent)); border-radius: 10px; padding: 14px; }
-  .phase header { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
-  .phase header .tm { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .88rem; }
-  .phase ul { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 4px; }
-  .phase.cur { box-shadow: 0 0 0 2px var(--pc); }
-
-  .roles { display: grid; gap: 12px; }
-  @media (min-width: 820px) { .roles { grid-template-columns: repeat(3, 1fr); } }
-  .role h3 { display: flex; align-items: center; gap: 6px; }
-  .role ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
-
-  ul.plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
-  ul.donts li::marker { content: "✕  "; color: var(--enemy); font-weight: 700; }
-  .note { font-size: .85rem; color: var(--muted); margin-top: 8px; }
-  .warn { color: var(--warn); }
-  .src li { margin-bottom: 4px; }
-  .roster td, .roster th { padding: 4px 6px; font-size: .88rem; white-space: nowrap; }
-  .roster select { font: inherit; font-size: .85rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); padding: 2px 4px; }
-  .roster tr.off td { color: var(--muted); }
-  .roster tr.att td:first-child { box-shadow: inset 3px 0 0 var(--good); }
-  .roster .pw { font-variant-numeric: tabular-nums; text-align: right; }
-  .roster .cap { font-size: .75rem; font-weight: 700; color: var(--accent); }
-  .lanes { font-size: .82rem; color: var(--muted); }
-  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: 999px; font-size: .9rem; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  /* 가이드 */
+  .guide details { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 12px 14px; margin: 0; }
+  .guide details summary { color: var(--ink); font-weight: 700; font-size: 1rem; }
+  .guide ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 5px; font-size: .94rem; }
+  .guide h4 { margin: 12px 0 0; font-size: .92rem; }
+  .guide .ph { border-left: 4px solid var(--pc); padding-left: 10px; margin-top: 12px; }
+  .guide .ph b.tm { color: var(--muted); font-weight: 400; font-size: .85rem; }
+  ul.donts li::marker { content: "✕  "; color: var(--bad); font-weight: 700; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: 999px; font-size: .9rem; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 9; }
   .toast.show { opacity: .95; }
-  @media (max-width: 520px) { h1 { font-size: 1.4rem; } .clock-time { font-size: 2.1rem; } .helper .hrow { grid-template-columns: 1fr 64px 76px; } }
+  @media (max-width: 480px) { .clock .t { font-size: 2.4rem; } .stats { grid-template-columns: 1fr 1fr 1fr; } .score th, .score td { padding: 5px 2px; } }
 </style>
 </head>
 <body>
 <div class="page">
 
-<header class="top">
-  <div class="bar">
-    <p class="eyebrow"><span class="ko">3대 연맹전 · 전체 지휘자용</span><span class="en">Tri-Alliance Clash · Overall commander</span></p>
-    <div class="seg" role="group" aria-label="Language">
-      <button type="button" data-lang-btn="ko" aria-pressed="false">한국어</button>
-      <button type="button" data-lang-btn="en" aria-pressed="true">English</button>
-    </div>
+<header>
+  <h1><small><span class="en">Tri-Alliance Clash · KOR</span><span class="ko">3대 연맹전 · KOR</span></small><span class="en">Commander board</span><span class="ko">지휘 운영판</span></h1>
+  <div class="seg" role="group" aria-label="Language">
+    <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang-btn="ko" aria-pressed="false">한국어</button>
   </div>
-  <h1><span class="ko">3대 연맹전 지휘 운영판</span><span class="en">Tri-Alliance Clash command board</span></h1>
-  <p class="lead"><span class="ko">3대 연맹전은 싸움이 아니라 <b>운영</b>입니다. 초반에는 땅따먹기로 점령 수를 늘리고, 20분에 주둔지, 40분에 바다 신전을 잡습니다. 마지막 순간 신전 보너스 <b>5만 점</b>이 순위를 바꿉니다. 아래 시뮬레이터로 지금 단계와 할 일, 호출 문구, 예상 순위를 바로 확인하세요.</span><span class="en">Tri-Alliance Clash is won by <b>operations</b>, not by fighting. Grab territory early, take the garrisons at 20 min and the Temple of Tides at 40 min. The temple's <b>50,000-point</b> bonus at the final second can flip the ranking. Use the simulator below for the current phase, what to do, a ready-to-paste call and the projected ranking.</span></p>
 </header>
 
-<nav class="toc">
-  <a href="#sim"><span class="ko">운영 시뮬레이터</span><span class="en">Simulator</span></a>
-  <a href="#roster"><span class="ko">연맹원 편성</span><span class="en">Roster</span></a>
-  <a href="#flow"><span class="ko">단계별 운영</span><span class="en">Phase plan</span></a>
-  <a href="#roles"><span class="ko">역할 분담</span><span class="en">Roles</span></a>
-  <a href="#numbers"><span class="ko">점수·에너지 숫자</span><span class="en">Numbers</span></a>
-  <a href="#rules"><span class="ko">꼭 알아야 할 규칙</span><span class="en">Key rules</span></a>
-  <a href="#donts"><span class="ko">하지 말 것</span><span class="en">Don'ts</span></a>
-  <a href="#src"><span class="ko">출처</span><span class="en">Sources</span></a>
+<nav class="tabs" role="tablist">
+  <button type="button" role="tab" data-tab="now" aria-selected="true"><span class="en">Now</span><span class="ko">지금</span></button>
+  <button type="button" role="tab" data-tab="legion" aria-selected="false"><span class="en">Legion 1</span><span class="ko">군단 1</span></button>
+  <button type="button" role="tab" data-tab="score" aria-selected="false"><span class="en">Score</span><span class="ko">점수</span></button>
+  <button type="button" role="tab" data-tab="guide" aria-selected="false"><span class="en">Guide</span><span class="ko">가이드</span></button>
 </nav>
 
-<!-- ───────────── 운영 시뮬레이터 ───────────── -->
-<h2 id="sim"><span class="ko">운영 시뮬레이터</span><span class="en">Operations simulator</span>
-  <small><span class="ko">경기 60분 = 준비 3분 · 점령 17분 · 주둔지 20분 · 신전 20분</span><span class="en">60-min match = prep 3 · seize 17 · garrison 20 · temple 20</span></small></h2>
-
-<div class="grid sim">
-  <div class="card wide" id="clockCard">
-    <div class="clock-head">
-      <div class="clock-time" id="clockTime">00:00</div>
-      <div>
-        <span class="badge" id="phaseBadge">—</span>
-        <div class="next" id="nextLine"></div>
-      </div>
+<!-- ───── 지금 ───── -->
+<section role="tabpanel" id="tab-now">
+  <div class="card">
+    <div class="clock">
+      <div class="t" id="clockT">00:00</div>
+      <div><span class="badge" id="badge">—</span></div>
+      <div class="next" id="nextLine"></div>
     </div>
-    <div class="phasebar" id="phaseBar"></div>
-    <div class="ticks"><span>−10</span><span>0</span><span>3</span><span>20</span><span>40</span><span>60</span></div>
-    <input type="range" id="tRange" min="-600" max="3660" step="15" value="0" aria-label="match time">
-    <div class="ctrl">
-      <button type="button" class="b" data-step="-60">−1<span class="ko">분</span><span class="en">m</span></button>
-      <button type="button" class="b" data-step="60">+1<span class="ko">분</span><span class="en">m</span></button>
-      <button type="button" class="b" data-jump="0"><span class="ko">준비</span><span class="en">Prep</span></button>
-      <button type="button" class="b" data-jump="180"><span class="ko">점령</span><span class="en">Seize</span></button>
-      <button type="button" class="b" data-jump="1200"><span class="ko">주둔지</span><span class="en">Garrison</span></button>
-      <button type="button" class="b" data-jump="2400"><span class="ko">신전</span><span class="en">Temple</span></button>
-      <span class="sep"></span>
-      <button type="button" class="b" id="playBtn">▶ <span class="ko">재생</span><span class="en">Play</span></button>
-      <select id="speedSel" aria-label="speed"><option value="1">×1</option><option value="10">×10</option><option value="30" selected>×30</option><option value="60">×60</option></select>
-      <span class="sep"></span>
-      <button type="button" class="b primary" id="liveNowBtn"><span class="ko">지금 경기 시작</span><span class="en">Match starts now</span></button>
-      <label class="small"><span class="ko">시작 시각</span><span class="en">Start time</span> <input type="time" id="startTime" step="60"></label>
-      <button type="button" class="b" id="liveSetBtn"><span class="ko">실시간 맞추기</span><span class="en">Go live</span></button>
+    <div class="bar" id="bar"></div>
+    <div class="ticks"><span>0</span><span>3</span><span>20</span><span>40</span><span>60</span></div>
+    <div class="row" style="margin-top:12px">
+      <button type="button" class="b primary" id="startNow"><span class="en">▶ Match started now</span><span class="ko">▶ 지금 경기 시작</span></button>
+      <label class="small"><span class="en">or start time</span><span class="ko">또는 시작 시각</span> <input type="time" id="startTime"></label>
+      <button type="button" class="b" id="stopLive"><span class="en">Reset</span><span class="ko">초기화</span></button>
     </div>
-    <div class="live-note" id="liveNote"></div>
+    <details>
+      <summary><span class="en">Practice: drag through the match</span><span class="ko">연습: 경기 시간을 끌어서 보기</span></summary>
+      <input type="range" id="tRange" min="-300" max="3600" step="15" value="0" aria-label="match time">
+    </details>
   </div>
 
-  <div class="card" id="nowCard">
-    <h3><span class="ko">지금 할 일</span><span class="en">What to do now</span> — <span id="nowPhase"></span></h3>
+  <div class="card">
+    <h2 id="nowTitle"></h2>
     <p class="goal" id="nowGoal"></p>
     <ul class="tasks" id="nowTasks"></ul>
-    <p class="note"><span class="who c">C</span><span class="ko">지휘자</span><span class="en">Commander</span> · <span class="who w">W</span><span class="ko">고투력</span><span class="en">Whales</span> · <span class="who m">M</span><span class="ko">중투력</span><span class="en">Mid</span> · <span class="who f">F</span><span class="ko">무·소과금</span><span class="en">F2P / low</span> · <span class="ko">체크는 이 기기에만 저장</span><span class="en">ticks are saved on this device only</span></p>
     <div class="call">
-      <div class="row"><b><span class="ko">연맹 채팅 호출</span><span class="en">Alliance chat call</span></b>
-        <button type="button" class="b" id="copyCall"><span class="ko">복사</span><span class="en">Copy</span></button></div>
-      <textarea id="callText" readonly></textarea>
+      <div class="row" style="justify-content:space-between"><b class="small"><span class="en">Alliance chat call</span><span class="ko">연맹 채팅 호출</span></b>
+        <button type="button" class="b" id="copyCall"><span class="en">Copy</span><span class="ko">복사</span></button></div>
+      <p id="callText"></p>
     </div>
   </div>
 
   <div class="card">
-    <h3><span class="ko">타이밍 알림</span><span class="en">Timing cues</span></h3>
-    <ol class="events" id="eventList"></ol>
+    <h2><span class="en">Next cues</span><span class="ko">다음 타이밍</span></h2>
+    <ol class="cues" id="cues"></ol>
+    <details><summary><span class="en">All cues</span><span class="ko">전체 타이밍</span></summary><ol class="cues" id="cuesAll"></ol></details>
   </div>
+</section>
 
-  <div class="card wide score">
-    <h3><span class="ko">점수 예측 · 신전 판단</span><span class="en">Score projection · temple call</span></h3>
-    <p class="small muted"><span class="ko">게임 위쪽 점수판의 <b>현재 점수</b>와 <b>분당 점수</b>를 넣으세요(분당 점수에는 신전·주둔지 점수가 이미 들어 있습니다). 남은 시간은 위 시계를 따릅니다. 끝날 때 신전을 잡고 있는 연맹은 <b>+50,000</b>점을 받습니다.</span><span class="en">Enter each alliance's <b>current score</b> and <b>points per minute</b> from the in-game scoreboard (the per-minute rate already includes temple/garrison income). Time left follows the clock above. Whoever holds the temple at the end gets <b>+50,000</b>.</span></p>
-    <div class="rem"><span class="ko">남은 시간</span><span class="en">Time left</span>
-      <input type="number" id="remMin" min="0" max="60" step="0.5"> <span class="ko">분</span><span class="en">min</span>
-      <label class="small"><input type="checkbox" id="remManual"> <span class="ko">직접 입력</span><span class="en">set manually</span></label>
-      <button type="button" class="b" id="resetScore"><span class="ko">예시 값으로</span><span class="en">Example values</span></button>
+<!-- ───── 군단 1 ───── -->
+<section role="tabpanel" id="tab-legion" hidden>
+  <div class="card">
+    <h2><span class="en">Legion 1 — from the game</span><span class="ko">군단 1 — 게임 명단</span> <span class="small muted" id="legAt"></span></h2>
+    <div class="stats" id="legStats"></div>
+    <p class="small" style="margin:10px 0 4px"><b><span class="en">Legion commanders</span><span class="ko">군단장</span>:</b> <span id="legLeaders"></span>
+      · <b><span class="en">Subs</span><span class="ko">대체</span>:</b> <span id="legSubs"></span></p>
+    <p class="small muted" style="margin:0"><span class="en">★ = whale (100M+). Each lane follows its whales. Lanes are auto-balanced by power — change one with its menu (saved on this device).</span><span class="ko">★ = 고투력(100M 이상). 같은 레인 인원은 그 고투력을 따라갑니다. 레인은 전투력 균형으로 자동 배치 — 이름 옆 메뉴로 바꿀 수 있습니다(이 기기에 저장).</span></p>
+  </div>
+  <div class="lanes" id="lanes"></div>
+  <div class="card">
+    <h2><span class="en">Captain priority</span><span class="ko">캡틴(임명) 우선순위</span></h2>
+    <p class="small muted" style="margin:0 0 8px"><span class="en">Gold garrison slots (60k energy/min) from the top; refill when someone is at full energy.</span><span class="ko">금색 주둔지 자리(분당 에너지 6만)는 위에서부터. 에너지가 가득 찬 사람은 다음 사람과 바꿉니다.</span></p>
+    <div class="chips" id="captains"></div>
+    <div class="row" style="margin-top:12px">
+      <button type="button" class="b primary" id="copyLineup"><span class="en">Copy line-up for chat</span><span class="ko">편성표 복사</span></button>
+      <button type="button" class="b" id="resetLanes"><span class="en">Auto lanes again</span><span class="ko">레인 다시 자동 배치</span></button>
     </div>
-    <div class="tbl">
-    <table id="scoreTbl">
-      <thead><tr>
-        <th><span class="ko">연맹</span><span class="en">Alliance</span></th>
-        <th class="r"><span class="ko">현재 점수</span><span class="en">Score now</span></th>
-        <th class="r"><span class="ko">분당 점수</span><span class="en">Pts / min</span></th>
-        <th><span class="ko">신전 보유</span><span class="en">Holds temple</span></th>
-        <th class="r"><span class="ko">예상 최종</span><span class="en">Projected</span></th>
-        <th class="r"><span class="ko">순위</span><span class="en">Rank</span></th>
-      </tr></thead>
-      <tbody></tbody>
+  </div>
+</section>
+
+<!-- ───── 점수 ───── -->
+<section role="tabpanel" id="tab-score" hidden>
+  <div class="card score">
+    <h2><span class="en">Who finishes first?</span><span class="ko">누가 1위로 끝나나?</span></h2>
+    <p class="small muted" style="margin:0 0 8px"><span class="en">Type the score and points/min shown on the in-game scoreboard. Time left follows the clock. The temple holder at the end gets +50,000.</span><span class="ko">게임 점수판의 현재 점수와 분당 점수를 넣으세요. 남은 시간은 시계를 따릅니다. 끝날 때 신전 보유 연맹 +50,000.</span></p>
+    <table>
+      <thead><tr><th></th><th class="r"><span class="en">Score</span><span class="ko">점수</span></th><th class="r"><span class="en">/min</span><span class="ko">분당</span></th><th class="r"><span class="en">Temple</span><span class="ko">신전</span></th><th class="r"><span class="en">Final</span><span class="ko">예상</span></th><th></th></tr></thead>
+      <tbody id="scoreRows"></tbody>
     </table>
+    <div class="row small" style="margin-top:8px">
+      <label style="white-space:nowrap"><input type="radio" name="holder" value="-1"> <span class="en">Temple: nobody</span><span class="ko">신전 주인 없음</span></label>
+      <span style="flex:1"></span>
+      <span class="muted"><span class="en">Time left</span><span class="ko">남은 시간</span></span> <input type="number" id="remMin" min="0" max="60" step="1" style="width:64px"> <span class="muted"><span class="en">min</span><span class="ko">분</span></span>
     </div>
-    <p class="small" style="margin:6px 0 0"><label><input type="radio" name="holder" value="-1"> <span class="ko">신전 주인 없음(아직 안 열림 · 중립)</span><span class="en">Nobody holds the temple (not open yet / neutral)</span></label></p>
-    <div class="verdict" id="verdict"></div>
-    <h3 style="margin-top:14px"><span class="ko">신전 주인이 지금부터 끝까지 바뀐다면</span><span class="en">If the temple changes hands now and stays until the end</span></h3>
-    <div class="tbl"><table class="scen" id="scenTbl"></table></div>
-    <p class="note"><span class="ko">신전은 40분에 열리고 분당 1,800점입니다. 40분 전이면 40분부터 남은 시간만 계산합니다. 남은 2분에 주둔지를 잃으면 3,600점이지만, 신전을 잡으면 3,600 + 50,000점입니다. 막판에는 신전 가치가 압도적입니다.</span><span class="en">The temple opens at 40:00 and pays 1,800/min (only the minutes after 40:00 are counted). Losing a garrison with 2 minutes left costs 3,600; taking the temple then is worth 3,600 + 50,000. At the end the temple dwarfs everything.</span></p>
+    <p class="verdict" id="verdict"></p>
   </div>
-
-  <div class="card helper">
-    <h3><span class="ko">건물로 분당 점수 · 캡틴 에너지 계산</span><span class="en">Points / min and captain energy from buildings</span></h3>
-    <div class="hrow head"><span><span class="ko">건물</span><span class="en">Building</span></span><span><span class="ko">보유 수</span><span class="en">Held</span></span><span><span class="ko">점수/분</span><span class="en">Pts/min</span></span></div>
-    <div id="bldRows"></div>
-    <div class="out">
-      <div class="stat"><div class="k"><span class="ko">분당 점수</span><span class="en">Points / min</span></div><div class="v" id="bldRate">0</div></div>
-      <div class="stat"><div class="k"><span class="ko">캡틴 추가 에너지 / 분</span><span class="en">Captain bonus energy / min</span></div><div class="v" id="bldEnergy">0</div></div>
-    </div>
-    <div class="ctrl" style="margin-top:8px"><button type="button" class="b" id="bldToUs"><span class="ko">→ 우리 분당 점수에 넣기</span><span class="en">→ Use as our pts/min</span></button></div>
-    <p class="note"><span class="ko">주둔지·신전·본부 1,800 / 성소(Shrine) 600은 영상 기준입니다. <span class="warn">제단(Altar) 점수는 영상에 없으니</span> 게임 건물 설명을 보고 칸에 넣으세요(넣은 값은 이 기기에 저장). 캡틴 에너지: 제단 15,000 · 성소 45,000 · 주둔지 60,000 / 분(건물마다 캡틴 1자리로 계산).</span><span class="en">Garrison / temple / HQ 1,800 and shrine 600 are from the videos. <span class="warn">The altar value isn't given in the videos</span> — read it from the in-game building info and type it in (saved on this device). Captain energy: altar 15,000 · shrine 45,000 · garrison 60,000 per minute (one captain slot per building assumed).</span></p>
+  <div class="card" id="scenCard">
+    <h2><span class="en">If the temple changes hands now</span><span class="ko">지금 신전 주인이 바뀌면</span></h2>
+    <table class="scen" id="scen"></table>
+    <p class="small muted" style="margin:8px 0 0"><span class="en">Last 2 minutes: a garrison is worth 3,600 — the temple 3,600 + 50,000.</span><span class="ko">마지막 2분: 주둔지는 3,600점, 신전은 3,600 + 50,000점.</span></p>
   </div>
+</section>
 
-  <div class="card helper">
-    <h3><span class="ko">개인 점수 12만 맞추기</span><span class="en">Reach 120,000 personal points</span></h3>
-    <p class="small muted"><span class="ko">개인 점수는 전투로만 오릅니다. 적·NPC 부대 처치 3,500 / 내 부대가 지면 1,500. 12만 점이면 순위 구간과 상관없이 그 구간 최고 보상입니다.</span><span class="en">Personal points only come from combat: defeat an enemy or NPC army 3,500 / your army defeated 1,500. 120,000 gets the top reward of your bracket, whatever place your team takes.</span></p>
-    <div class="hrow"><span><span class="ko">지금 개인 점수</span><span class="en">My points now</span></span><input type="number" id="myPts" min="0" step="500" value="60000" style="grid-column: span 2"></div>
-    <div class="out">
-      <div class="stat"><div class="k"><span class="ko">남은 점수</span><span class="en">Still needed</span></div><div class="v" id="ptsLeft">0</div></div>
-      <div class="stat"><div class="k"><span class="ko">처치 필요 횟수</span><span class="en">Kills needed</span></div><div class="v" id="killsLeft">0</div></div>
-    </div>
-    <p class="note" id="ptsNote"></p>
-  </div>
-</div>
-
-<!-- ───────────── 연맹원 편성 ───────────── -->
-<h2 id="roster"><span class="ko">연맹원 편성</span><span class="en">Roster and line-up</span>
-  <small id="rosterSub"></small></h2>
-<div class="card roster">
-  <p class="small muted" style="margin-top:0"><span class="ko">게임 "연맹 멤버" 화면에서 읽은 명단입니다. 참가할 사람을 체크하고 <b>자동 편성</b>을 누르면 전투력 순으로 군단 1부터 채우고, 군단마다 좌·중·우 레인에 전투력이 고르게 가도록 나눕니다. 역할·군단·레인은 칸에서 직접 바꿀 수 있습니다(이 기기에 저장).</span><span class="en">Read from the in-game "Alliance members" screen. Tick who is playing and press <b>Auto line-up</b>: Legion 1 fills first by power, then each legion is split across left / centre / right lanes with balanced power. Role, legion and lane can be changed per row (saved on this device).</span></p>
-  <div class="ctrl">
-    <label class="small"><span class="ko">고투력 ≥</span><span class="en">Whale ≥</span> <input type="number" id="thW" min="1" step="5" style="width:70px"> M</label>
-    <label class="small"><span class="ko">중투력 ≥</span><span class="en">Mid ≥</span> <input type="number" id="thM" min="1" step="5" style="width:70px"> M</label>
-    <label class="small"><span class="ko">군단당 최대</span><span class="en">Max per legion</span> <input type="number" id="legSize" min="1" max="60" step="1" style="width:60px"></label>
-    <label class="small"><span class="ko">미접속</span><span class="en">Hide offline ≥</span> <input type="number" id="offDays" min="0" step="1" style="width:56px"> <span class="ko">일 이상 숨김</span><span class="en">days</span></label>
-  </div>
-  <div class="ctrl">
-    <button type="button" class="b" id="attActive"><span class="ko">최근 접속자 모두 체크</span><span class="en">Tick recently active</span></button>
-    <button type="button" class="b" id="attNone"><span class="ko">체크 모두 해제</span><span class="en">Untick all</span></button>
-    <button type="button" class="b primary" id="autoLineup"><span class="ko">자동 편성</span><span class="en">Auto line-up</span></button>
-    <button type="button" class="b" id="copyLineup"><span class="ko">편성표 복사</span><span class="en">Copy line-up</span></button>
-    <input type="text" id="rosterQ" placeholder="이름 찾기 / search" style="font:inherit;font-size:.88rem;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);padding:6px 10px;min-width:140px">
-  </div>
-  <div class="out" id="rosterStats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div>
-  <div class="tbl" style="margin-top:10px"><table id="rosterTbl"></table></div>
-  <p class="note"><span class="ko">캡틴(임명) 우선순위 = 군단 안에서 고투력 → 중투력, 전투력 순. 금색(주둔지 6만) 자리는 맨 위부터. 접속 시간은 명단을 읽은 때 기준입니다.</span><span class="en">Captain priority = whales then mid, by power, inside each legion. Gold (garrison 60k) slots go from the top. Last-seen times are as of when the list was read.</span></p>
-</div>
-
-<!-- ───────────── 단계별 운영 ───────────── -->
-<h2 id="flow"><span class="ko">단계별 운영</span><span class="en">Phase-by-phase plan</span>
-  <small><span class="ko">시뮬레이터의 지금 단계가 강조됩니다</span><span class="en">the simulator's current phase is highlighted</span></small></h2>
-<div class="flow" id="flowList"></div>
-
-<!-- ───────────── 역할 분담 ───────────── -->
-<h2 id="roles"><span class="ko">역할 분담</span><span class="en">Role split</span>
-  <small><span class="ko">역할 분담이 승리의 핵심 — 인원수가 곧 점수</span><span class="en">role split decides the match — head count is points</span></small></h2>
-<div class="roles">
-  <div class="card role">
-    <h3><span class="who w">W</span><span class="ko">고투력 (고래)</span><span class="en">Whales (top power)</span></h3>
+<!-- ───── 가이드 ───── -->
+<section role="tabpanel" id="tab-guide" class="guide" hidden>
+  <details open>
+    <summary><span class="en">The 5 things that win</span><span class="ko">이기는 핵심 5가지</span></summary>
     <ul>
-      <li><span class="ko">빈 건물만 먹으면 가장 아까운 운영. <b>적 고투력을 묶는 것</b>이 일.</span><span class="en">Only taking empty buildings is the biggest waste. Your job is to <b>pin the enemy whales</b>.</span></li>
-      <li><span class="ko">이기려 하기보다 계속 귀찮게 만들어 상대 연료(에너지)를 쓰게 만든다.</span><span class="en">Don't aim to win every fight — keep harassing so they burn energy.</span></li>
-      <li><span class="ko">앞 라인 적 진영 압박, 통로 장악. 쉽게 뚫리면 안쪽까지 들어가 흔든다.</span><span class="en">Press the enemy front line and hold the corridors. If it breaks easily, push deep and wreck their backline.</span></li>
-      <li><span class="ko">레인마다 다른 방향으로 갈라 가고, 그 뒤를 따라갈 후발 부대를 정해 둔다.</span><span class="en">Split across lanes, each with named followers behind them.</span></li>
-      <li><span class="ko">신전: 방어 특화 부대로 방어 큐를 채우고, 즉시 부활·급속 이동으로 계속 복귀.</span><span class="en">Temple: fill the defender queue with a defence-built march; instant revive and speed-ups to keep returning.</span></li>
+      <li><span class="en"><b>Land grab, not fights</b>, for the first 20 min — neutral buildings fast, use <b>Advance</b>.</span><span class="ko">처음 20분은 <b>싸움이 아니라 땅따먹기</b> — 빈 건물 빠르게, <b>돌격</b> 쓰기.</span></li>
+      <li><span class="en"><b>Assign captains</b> the moment a building is taken; gold slots to the strongest.</span><span class="ko">건물을 먹으면 <b>바로 캡틴(임명)</b>, 금색 자리는 가장 강한 사람.</span></li>
+      <li><span class="en"><b>Garrisons at 20:00</b> — be waiting in front of them.</span><span class="ko"><b>20분 주둔지</b> — 열리기 전에 앞에서 대기.</span></li>
+      <li><span class="en"><b>Temple at 40:00</b> — the 50,000 bonus goes to whoever holds it at the end, but never abandon the rear.</span><span class="ko"><b>40분 신전</b> — 5만 점은 끝날 때 보유 연맹. 그래도 뒷건물은 지키기.</span></li>
+      <li><span class="en"><b>Attendance is points.</b> Sign up = show up, and stay until the tally (absent = no rewards).</span><span class="ko"><b>참여 인원이 곧 점수.</b> 신청하면 꼭 참석, 집계까지 남기(없으면 보상 0).</span></li>
     </ul>
-  </div>
-  <div class="card role">
-    <h3><span class="who m">M</span><span class="ko">중투력</span><span class="en">Mid power</span></h3>
+  </details>
+  <details>
+    <summary><span class="en">Phase by phase</span><span class="ko">단계별 운영</span></summary>
+    <div id="phaseGuide"></div>
+  </details>
+  <details>
+    <summary><span class="en">Roles</span><span class="ko">역할 분담</span></summary>
+    <h4>★ <span class="en">Whales</span><span class="ko">고투력</span></h4>
     <ul>
-      <li><span class="ko">빈 건물 점령, 고투력 지원, 후방 연결(우리 길이 이어져야 다음 건물을 칠 수 있음).</span><span class="en">Take empty buildings, support the whales, keep the rear connected (your path must connect to attack the next building).</span></li>
-      <li><span class="ko">갈림길에서 미리 정한 인원이 빠져서 길목(choke point)을 지킨다.</span><span class="en">At lane splits, pre-assigned players peel off to hold choke points.</span></li>
-      <li><span class="ko">상대 환승 허브 뒤·전선 뒤 비어 있는 건물을 <b>뒤 점령(back capture)</b>해 증원을 끊는다.</span><span class="en"><b>Back-capture</b> empty buildings behind enemy transit hubs and front lines to cut reinforcements.</span></li>
-      <li><span class="ko">두 상대가 서로 싸우는 전선 뒤를 노려 성소·주둔지를 줍는다.</span><span class="en">Where the two enemies fight each other, swoop into their exposed backline for a shrine or garrison.</span></li>
+      <li><span class="en">Pin the enemy whales and press their front — don't waste time on empty buildings.</span><span class="ko">적 고투력을 묶고 앞 라인 압박 — 빈 건물만 먹으면 낭비.</span></li>
+      <li><span class="en">Temple: keep the defence queue full (defence widgets work, attack widgets don't).</span><span class="ko">신전: 방어 큐를 계속 채우기(방어 위젯 적용, 공격 위젯 미적용).</span></li>
     </ul>
-  </div>
-  <div class="card role">
-    <h3><span class="who f">F</span><span class="ko">무·소과금</span><span class="en">F2P / low spenders</span></h3>
+    <h4><span class="en">Mid power</span><span class="ko">중투력</span></h4>
     <ul>
-      <li><span class="ko">거점을 어느 정도 먹었으면 <b>1·2부대만 쓰고 3부대는 대기</b>. 세 부대를 다 굴리면 10분 뒤 연료가 바닥나 걸어서도 못 나간다.</span><span class="en">Once some buildings are taken, <b>use marches 1 and 2 only, keep 3 in reserve</b>. Running all three empties your energy in ~10 minutes and you can't even move.</span></li>
-      <li><span class="ko">적진에 넘어가지 말고 <b>본진 사수</b>. 들어오는 적을 막아야 점수 차가 안 벌어진다.</span><span class="en">Don't cross into enemy land — <b>defend home</b>. Blocking incoming enemies keeps the score gap small.</span></li>
-      <li><span class="ko">적 고래와 정면으로 싸우지 말 것. 고래가 지나간 뒤 빈 건물을 다시 파랗게 만들며 <b>뒤꽁무니를 따라간다</b>(이때는 3부대가 유리).</span><span class="en">Never fight an enemy whale head-on. <b>Follow behind it</b>, flipping the buildings it leaves empty back to blue (here all three marches help).</span></li>
-      <li><span class="ko">20분 전 우리 24구역(주둔지) 앞에 대기했다가 열리자마자 먹는다.</span><span class="en">Before 20:00, wait at our zone-24 garrison and take it the moment it opens.</span></li>
-      <li><span class="ko">NPC 경비 처치로 개인 점수 챙기기, 강한 적이 들어오는 길에 계속 부딪쳐 시간 끌기.</span><span class="en">Farm NPC guards for personal points; keep throwing yourself into the enemy's path to stall them.</span></li>
+      <li><span class="en">Take empty buildings, keep the path connected, hold lane splits.</span><span class="ko">빈 건물 점령, 길 연결 유지, 갈림길 지키기.</span></li>
+      <li><span class="en">Back-capture behind enemy hubs to cut reinforcements.</span><span class="ko">상대 환승 허브 뒤를 뒤 점령해 증원 끊기.</span></li>
     </ul>
-  </div>
-</div>
-<p class="note"><span class="ko">후방 점령 하나가 고투력 한 명보다 더 큰 점수를 만들 때도 많습니다. 유게플TV 경기에서 1·2·3위 차이는 결국 참여 인원(30명 · 23명 · 16명)이었습니다.</span><span class="en">One rear capture often scores more than one whale. In the 유게플TV match the 1st / 2nd / 3rd gap was simply attendance (30 · 23 · 16 players).</span></p>
-
-<!-- ───────────── 숫자 ───────────── -->
-<h2 id="numbers"><span class="ko">점수·에너지 숫자</span><span class="en">Points and energy numbers</span></h2>
-<div class="two">
-  <div class="card">
-    <h3><span class="ko">건물 (연맹 점수)</span><span class="en">Buildings (alliance points)</span></h3>
-    <div class="tbl"><table>
-      <thead><tr><th><span class="ko">건물</span><span class="en">Building</span></th><th class="r"><span class="ko">점수/분</span><span class="en">Pts/min</span></th><th class="r"><span class="ko">캡틴 에너지/분</span><span class="en">Captain energy/min</span></th><th><span class="ko">비고</span><span class="en">Notes</span></th></tr></thead>
-      <tbody>
-        <tr><td><span class="ko">바다 신전</span><span class="en">Temple of Tides</span></td><td class="r num">1,800</td><td class="r">—</td><td class="small"><span class="ko">40분 개방, NPC 10, 끝날 때 보유 +50,000</span><span class="en">opens 40:00, 10 NPC guards, +50,000 to the holder at the end</span></td></tr>
-        <tr><td><span class="ko">주둔지 (24구역)</span><span class="en">Garrison (zone 24)</span></td><td class="r num">1,800</td><td class="r num">60,000 <span class="small muted">(<span class="ko">금색</span><span class="en">gold</span>)</span></td><td class="small"><span class="ko">20분 개방. 종료 보너스는 설명에 있지만 현재 들어오지 않는 것으로 보고됨</span><span class="en">opens 20:00. End bonus is in the description but reported not to be paid</span></td></tr>
-        <tr><td><span class="ko">본부</span><span class="en">Headquarters</span></td><td class="r num">1,800</td><td class="r">—</td><td class="small"><span class="ko">각 연맹 시작 지점</span><span class="en">each alliance's base</span></td></tr>
-        <tr><td><span class="ko">성소 (Shrine · 유적 군락)</span><span class="en">Shrine (cluster of ruins)</span></td><td class="r num">600</td><td class="r num">45,000 <span class="small muted">(<span class="ko">보라</span><span class="en">purple</span>)</span></td><td class="small"><span class="ko">성소 3개 = 주둔지 1개</span><span class="en">3 shrines = 1 garrison</span></td></tr>
-        <tr><td><span class="ko">제단 (Altar · 유적)</span><span class="en">Altar (ruins)</span></td><td class="r">?</td><td class="r num">15,000 <span class="small muted">(<span class="ko">파랑</span><span class="en">blue</span>)</span></td><td class="small"><span class="ko">점수는 게임 설명 확인</span><span class="en">check points in game</span></td></tr>
-      </tbody>
-    </table></div>
-    <p class="note"><span class="ko">게임 규칙 설명의 "유적 군락(Cluster of ruins)"은 지도에서 성소(Shrine), "유적(Ruins)"은 제단(Altar)으로 나옵니다. 성소·제단에는 그쪽 연맹을 돕는 전투 효과(능력치 · 적 에너지 소모 증가)가 붙어 있으니 건물 창 아래 아이콘을 확인하세요.</span><span class="en">In the rules, "cluster of ruins" = Shrine and "ruins" = Altar on the map. Shrines and altars give battle effects to their home side (stat boosts, higher enemy energy cost) — check the icons under the building window.</span></p>
-  </div>
-  <div class="card">
-    <h3><span class="ko">전투·에너지</span><span class="en">Combat and energy</span></h3>
-    <ul class="plain small">
-      <li><span class="ko">전투는 자동 1:1, 한 판 <b>10초</b>(신전은 <b>5초</b>로 관찰됨). 이긴 부대는 자기 쪽 큐 맨 뒤로, 진 부대는 본부로.</span><span class="en">Combat is automatic 1-on-1, <b>10 s</b> per battle (<b>5 s</b> observed at the temple). The winner drops to the back of its queue, the loser goes home.</span></li>
-      <li><span class="ko">NPC 경비는 져도 시간이 지나면 되살아나 건물 주인 편으로 싸운다(적을 10초씩 붙잡는 역할).</span><span class="en">Defeated NPC guards regenerate and fight for the building's owner (each buys 10 s).</span></li>
-      <li><span class="ko">에너지(연료)를 쓰는 것: 이동(배치), 점령 건물에서 징집(회복 — 전투 중 불가), 돌격/후퇴(한 곳에 우리 부대 5개 넘게 대기 중일 때), 즉시 부활. 전투 자체는 에너지를 안 씀.</span><span class="en">Energy is spent on: moving (deploy), conscripting at a held building (heal — not during combat), advance / retreat (more than 5 of your marches queued at one spot), instant revive. Combat itself is free.</span></li>
-      <li><span class="ko">에너지는 시간이 지나면 차고, 캡틴(임명)은 더 빨리 찬다.</span><span class="en">Energy refills over time; captains refill faster.</span></li>
-      <li><span class="ko">개인 점수: 처치 3,500(체력이 덜 찬 부대는 비례해서 덜) · 패배 1,500. 건물에 앉아 있는 것으로는 안 오른다.</span><span class="en">Personal points: kill 3,500 (pro-rated for damaged armies) · defeated 1,500. Sitting on buildings gives none.</span></li>
-      <li><span class="ko">전투 가속: 한 곳에 공격·방어 각 5부대면 모든 전투를 1초로, <b>5,000 젬</b>. 사용 횟수 제한이 있는 듯하니 막판 신전용으로 아낀다.</span><span class="en">Battle speed-up: with 5 attackers and 5 defenders at one spot, every battle takes 1 s, <b>5,000 gems</b>. There seems to be a team use limit — save it for the temple near the end.</span></li>
+    <h4><span class="en">F2P / low</span><span class="ko">무·소과금</span></h4>
+    <ul>
+      <li><span class="en">Use marches 1–2, keep 3 in reserve — three marches empty your energy in ~10 min.</span><span class="ko">1·2부대만, 3부대는 대기 — 세 부대 다 쓰면 10분 만에 연료 바닥.</span></li>
+      <li><span class="en">Defend home; follow behind enemy whales and re-take what they leave.</span><span class="ko">본진 사수, 적 고래 뒤를 따라가며 빈 건물 재점령.</span></li>
     </ul>
-  </div>
-</div>
-
-<!-- ───────────── 규칙 ───────────── -->
-<h2 id="rules"><span class="ko">꼭 알아야 할 규칙</span><span class="en">Rules you must know</span></h2>
-<div class="two">
-  <div class="card">
-    <h3><span class="ko">보상 · 매칭</span><span class="en">Rewards · matchmaking</span></h3>
-    <ul class="plain small">
-      <li><span class="ko">연맹마다 군단 2개가 나가지만 <b>연맹 순위 보상은 군단 1 결과만</b> 반영 → 군단 1을 강하게.</span><span class="en">Each alliance sends two legions, but <b>only Legion 1 counts for alliance ranking rewards</b> → stack Legion 1.</span></li>
-      <li><span class="ko">경기 보상은 1·2·3위 구간별로 나뉘고, 구간 안에서는 개인 점수로 정해짐. 개인 순위 보상(프레임 · 주황 조각)은 같은 군단 전체가 함께 겨룸.</span><span class="en">Match rewards come in 1st / 2nd / 3rd brackets, then by personal points inside the bracket. Individual rank rewards (frame, orange shards) are shared across the legion.</span></li>
-      <li><span class="ko">2위 보상이 3위보다 많다 → 1위가 어려우면 2위를 확실히 지키는 것도 정답.</span><span class="en">2nd pays more than 3rd → if 1st is out of reach, locking 2nd is a valid goal.</span></li>
-      <li><span class="ko">매칭에 병력 전투력은 안 들어감. 맞는 상대가 없으면 자동 진출 = 2위 구간 보상.</span><span class="en">Troop power isn't counted in matchmaking. No suitable opponent → auto-advance = 2nd-place bracket.</span></li>
-      <li><span class="ko"><b>신청했으면 반드시 참석</b>. 불참하면 상대만 강해진다. 못 올 것 같으면 신청하지 않는 편이 안전.</span><span class="en"><b>If you sign up, show up.</b> No-shows only make the opponents stronger. If unsure, don't sign up.</span></li>
+  </details>
+  <details>
+    <summary><span class="en">Numbers</span><span class="ko">숫자</span></summary>
+    <ul>
+      <li><span class="en">Points/min: temple, garrison, HQ 1,800 · shrine 600 · altar: check in game.</span><span class="ko">분당 점수: 신전 · 주둔지 · 본부 1,800 · 성소 600 · 제단은 게임에서 확인.</span></li>
+      <li><span class="en">Captain energy/min: garrison 60,000 (gold) · shrine 45,000 · altar 15,000.</span><span class="ko">캡틴 에너지/분: 주둔지 60,000(금색) · 성소 45,000 · 제단 15,000.</span></li>
+      <li><span class="en">Temple: 10 NPC guards — the march that beats the last one captures. +50,000 to the holder at the end (no first-capture bonus — myth).</span><span class="ko">신전: NPC 10 — 마지막 경비를 잡는 부대가 점령. 끝날 때 보유 +50,000(첫 점령 보너스는 소문).</span></li>
+      <li><span class="en">Personal points: kill 3,500 · defeated 1,500. 120,000 = top reward of your bracket.</span><span class="ko">개인 점수: 처치 3,500 · 패배 1,500. 12만 = 구간 최고 보상.</span></li>
+      <li><span class="en">Battles 10 s (temple ~5 s). Advance/retreat needs more than 5 of your marches queued.</span><span class="ko">전투 10초(신전 약 5초). 돌격·후퇴는 우리 부대 5개 넘게 대기 중일 때.</span></li>
+      <li><span class="en">Battle speed-up: 5,000 gems, 1-s battles, limited uses — save for the temple.</span><span class="ko">전투 가속: 5,000젬, 1초 전투, 횟수 제한 — 신전용으로 아끼기.</span></li>
     </ul>
-  </div>
-  <div class="card">
-    <h3><span class="ko">입장 · 부대 · 버프</span><span class="en">Entry · marches · buffs</span></h3>
-    <ul class="plain small">
-      <li><span class="ko"><b>끝날 때(집계) 전장에 없으면 보상이 없다.</b> 나가면 12분 재입장 대기. 회복은 안에서 되니 나갈 이유가 없다.</span><span class="en"><b>If you aren't in the battlefield at the final tally, you get no rewards.</b> Leaving triggers a 12-min re-entry cooldown, and you can heal inside anyway.</span></li>
-      <li><span class="ko">입장 조건: 출정 중인 부대 없음, 도시가 공격받는 중 아님, 성벽에 불 안 붙음.</span><span class="en">To enter: no marches out, city not under attack, barricade not on fire.</span></li>
-      <li><span class="ko">부대 3개, 병력은 부대마다 병종별 10만씩 고정. 행군 속도·출정 용량 보너스는 무효(들소·회색곰 스킬 X), 다른 전투 펫 효과는 적용.</span><span class="en">Three marches, troops fixed at 100,000 of each type per march. March speed / capacity bonuses don't work (no bison or grizzly skill); other combat pet buffs do.</span></li>
-      <li><span class="ko">무과금은 가장 강한 영웅을 한 부대에 몰기(셋으로 나누면 다 진다). 고과금은 공격·방어 특화. 단독 행군이라 <b>공격 위젯은 무효, 방어 위젯은 적용</b> → 방어 부대가 거점 사수에 강함.</span><span class="en">F2P: stack your best heroes in one march (splitting evenly loses everywhere). Big spenders: specialise offence / defence. All battles are solo marches, so <b>offensive widgets don't apply, defensive ones do</b> → defence marches hold buildings well.</span></li>
-      <li><span class="ko">펫 버프·전투 소모품은 실시간으로 반영 → 경기 직전에 켜서 1시간 내내 유지.</span><span class="en">Pet buffs and battle consumables apply live → pop them right before the match so they last the whole hour.</span></li>
-      <li><span class="ko">R4·R5가 아닌 2명을 <b>군단 지휘관</b>으로 정하면 경기 중 캡틴 지정 권한을 가진다.</span><span class="en">Name two non-R4/R5 players as <b>legion commanders</b> — they get captain-assignment rights during the battle.</span></li>
-      <li><span class="ko">신전 첫 점령 5만 점 보너스는 <b>소문일 뿐</b>(첫 점령 때 점수 변화 없음). 5만 점은 끝날 때 보유한 연맹만.</span><span class="en">The "50,000 for first temple capture" is <b>a myth</b> (no score jump on first capture). The 50,000 goes only to the holder at the end.</span></li>
+  </details>
+  <details>
+    <summary><span class="en">Rules & prep</span><span class="ko">규칙 · 준비</span></summary>
+    <ul>
+      <li><span class="en">Only Legion 1 counts for alliance ranking rewards.</span><span class="ko">연맹 순위 보상은 군단 1 결과만.</span></li>
+      <li><span class="en">To enter: no marches out, city not under attack, barricade not burning. Leaving = 12-min cooldown.</span><span class="ko">입장: 출정 부대 없음, 도시 공격·성벽 화재 없음. 나가면 12분 재입장 대기.</span></li>
+      <li><span class="en">Troops are fixed (100k per type per march); march speed / capacity bonuses don't work, other pet buffs do.</span><span class="ko">병력은 고정(부대마다 병종별 10만), 행군 속도·용량 보너스 무효, 다른 펫 버프는 적용.</span></li>
+      <li><span class="en">F2P: stack your best heroes in one march. Pop pet buffs and consumables right before the start.</span><span class="ko">무과금: 최강 영웅을 한 부대에. 펫 버프·소모품은 시작 직전에.</span></li>
+      <li><span class="en">2nd pays more than 3rd — if 1st is out of reach, lock 2nd.</span><span class="ko">2위 보상 &gt; 3위 — 1위가 어려우면 2위 확보.</span></li>
     </ul>
-  </div>
-</div>
-
-<!-- ───────────── 하지 말 것 ───────────── -->
-<h2 id="donts"><span class="ko">하지 말 것</span><span class="en">Don'ts</span></h2>
-<div class="card">
-  <ul class="plain donts">
-    <li><span class="ko">시작하자마자 상대와 싸우러 가기 — 가장 빨리 지는 방법. 초반은 땅따먹기.</span><span class="en">Running into the enemy at the start — the fastest way to lose. Early game is a land grab.</span></li>
-    <li><span class="ko">연료 낭비: 무과금이 세 부대를 다 굴리기, 진 부대마다 즉시 부활하기.</span><span class="en">Wasting energy: F2P running all three marches, instant-reviving every lost march.</span></li>
-    <li><span class="ko">24구역(주둔지) 무시하기.</span><span class="en">Ignoring the zone-24 garrisons.</span></li>
-    <li><span class="ko">바다 신전만 보고 달리기 — 신전 30초 만에 뒷건물을 다 뺏겨 본진이 날아간다.</span><span class="en">Tunnel vision on the temple — teams lose every rear building within 30 s of the temple fight.</span></li>
-    <li><span class="ko">역할 분담 없이 한 곳으로 몰려가기. 세 방향으로 퍼져서 올라간다.</span><span class="en">Everyone rushing one spot without roles. Spread out over all three lanes.</span></li>
-    <li><span class="ko">모두가 캡틴 창을 만지기 — 지휘자 1~2명만 관리.</span><span class="en">Everyone fiddling with the captain window — only 1–2 leaders manage it.</span></li>
-    <li><span class="ko">경기 끝나기 전에 나가기 — 집계 때 없으면 보상 0.</span><span class="en">Leaving before the end — absent at the tally = zero rewards.</span></li>
-  </ul>
-</div>
-
-<!-- ───────────── 출처 ───────────── -->
-<h2 id="src"><span class="ko">출처</span><span class="en">Sources</span></h2>
-<div class="card src small">
-  <ul class="plain">
-    <li><a href="https://www.youtube.com/watch?v=y0LiXKwlYC0" target="_blank" rel="noopener">유게플TV — 삼대연맹전 개꿀팁 총정리 (17:44)</a> · <span class="ko">초반 20분 운영, 고투력·무소과금 역할, 24구역, 바다 신전</span><span class="en">first 20 min, whale / F2P roles, zone 24, temple (Korean)</span></li>
-    <li><a href="https://www.youtube.com/watch?v=2C2x4dbCy6E" target="_blank" rel="noopener">WOSKing — How to Win Every Tri-Alliance Clash in Kingshot! (9:35)</a> · <span class="ko">개요·외교·신전 타이밍</span><span class="en">overview, diplomacy, temple timing</span></li>
-    <li><a href="https://www.youtube.com/watch?v=rDhoS5HQEEs" target="_blank" rel="noopener">Strat Game Sloth — Ultimate Tri-Alliance Clash Guide (37:23)</a> · <span class="ko">규칙·보상·점수·에너지·캡틴 숫자, 단계별 팁 10개</span><span class="en">rules, rewards, points, energy and captain numbers, 10 phase tips</span></li>
-  </ul>
-  <p class="note"><span class="ko">영상 자막을 정리한 내용입니다(2026-11-28). 숫자는 영상 제작자가 경기 화면에서 확인한 값이라, 게임 업데이트로 바뀔 수 있습니다.</span><span class="en">Compiled from the video transcripts (2026-11-28). Numbers are what the creators observed in their matches and may change with game updates.</span></p>
-</div>
+  </details>
+  <details>
+    <summary><span class="en">Don'ts</span><span class="ko">하지 말 것</span></summary>
+    <ul class="donts">
+      <li><span class="en">Fighting at the start.</span><span class="ko">시작부터 싸우기.</span></li>
+      <li><span class="en">Wasting energy (all 3 marches, instant-reviving everything).</span><span class="ko">연료 낭비(세 부대 다 쓰기, 매번 즉시 부활).</span></li>
+      <li><span class="en">Ignoring the garrisons.</span><span class="ko">주둔지 무시.</span></li>
+      <li><span class="en">Temple tunnel vision — the rear falls in 30 s.</span><span class="ko">신전만 보기 — 30초 만에 뒷건물이 털림.</span></li>
+      <li><span class="en">Everyone rushing one spot; everyone touching the captain window.</span><span class="ko">한 곳으로 몰려가기, 모두가 캡틴 창 만지기.</span></li>
+      <li><span class="en">Leaving before the tally.</span><span class="ko">집계 전에 나가기.</span></li>
+    </ul>
+  </details>
+  <p class="small muted"><span class="en">Sources</span><span class="ko">출처</span>:
+    <a href="https://www.youtube.com/watch?v=y0LiXKwlYC0" target="_blank" rel="noopener">유게플TV</a> ·
+    <a href="https://www.youtube.com/watch?v=2C2x4dbCy6E" target="_blank" rel="noopener">WOSKing</a> ·
+    <a href="https://www.youtube.com/watch?v=rDhoS5HQEEs" target="_blank" rel="noopener">Strat Game Sloth</a>
+    <span class="en">(transcripts, 2026-11-28)</span><span class="ko">(자막 정리, 2026-11-28)</span></p>
+</section>
 
 </div>
 <div class="toast" id="toast"></div>
@@ -437,458 +305,246 @@
   const $ = s => document.querySelector(s);
   const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (_) { return d; } },
                set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { /* private mode */ } } };
+  const qs = new URLSearchParams(location.search);
+  let lang = ['en', 'ko'].includes(qs.get('lang')) ? qs.get('lang') : LS.get('tri_lang', 'en');
+  const L = (en, ko) => lang === 'ko' ? ko : en;
+  const I = () => lang === 'ko' ? 1 : 0;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fmtN = n => Math.round(n).toLocaleString('en-US');
+  let toastT;
+  const toast = m => { const el = $('#toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1600); };
+  async function copy(txt, msg) { try { await navigator.clipboard.writeText(txt); toast(msg); } catch (_) { prompt(L('Copy this', '복사해서 쓰세요'), txt); } }
 
-  // ───── 언어 ─────
-  const qLang = new URLSearchParams(location.search).get('lang');
-  let lang = (qLang === 'en' || qLang === 'ko') ? qLang : LS.get('tri_lang', 'en')   // 기본 영문, 한국어는 버튼·?lang=ko;
-  const L = (ko, en) => lang === 'en' ? en : ko;
-
-  // ───── 단계 · 할 일 (시뮬레이터와 "단계별 운영"이 함께 씀) ─────
-  // who: c 지휘자 · w 고투력 · m 중투력 · f 무소과금 · a 전원
-  const PHASES = [
-    { id: 'pre', s: -Infinity, e: 0, color: 'var(--p-prep)',
-      name: ['경기 전', 'Before the match'], tm: ['투표 · 등록 · 입장', 'vote · register · enter'],
-      goal: ['참석할 인원을 확실히 모으고, 레인·역할을 정해 둔다.', 'Lock in who attends and assign lanes and roles in advance.'],
-      tasks: [
-        ['c', '군단 1에 강한 인원 몰기 (연맹 순위는 군단 1만 반영)', 'Stack Legion 1 (only Legion 1 counts for alliance rank)'],
-        ['c', '신청자 = 참석자. 못 오는 사람은 신청 빼기', 'Sign-ups must show up; drop anyone who can\'t'],
-        ['c', 'R4·R5 아닌 2명을 군단 지휘관으로 지정 (캡틴 관리 보조)', 'Name two non-R4/R5 legion commanders (captain helpers)'],
-        ['c', '좌·중·우 레인별 고투력과 따라갈 후발 인원 정하기', 'Assign a whale per lane (left / centre / right) and their followers'],
-        ['c', '음성 채팅 준비, 호출 담당 1~2명만 지시', 'Set up voice chat; only 1–2 shot callers'],
-        ['a', '부대 3개 등록: 무과금은 최강 영웅을 한 부대에 몰기', 'Register 3 marches; F2P stack the best heroes in one'],
-        ['w', '고과금: 방어 특화 부대 하나 (방어 위젯 적용)', 'Spenders: build one defence march (defensive widgets apply)'],
-        ['a', '입장 전: 출정 부대 회수, 도시 공격·성벽 화재 없음 확인', 'Before entering: recall marches, no attack on city, barricade not burning'],
-        ['a', '펫 버프·전투 소모품은 시작 직전에 켜기', 'Pop pet buffs and battle consumables right before the start'],
-      ],
-      call: ['[3대 연맹전] 곧 시작합니다! 출정 부대 회수하고 입장해 주세요. 펫 버프·전투 버프는 지금 켜기. 신청하신 분은 꼭 참석! 끝날 때까지 나가지 마세요(집계 때 없으면 보상 없음).',
-             '[Tri-Alliance Clash] Starting soon! Recall your marches and enter now. Pop pet and battle buffs now. If you signed up, please be there — and stay until the very end (no rewards if you are not present at the tally).'] },
-    { id: 'prep', s: 0, e: 180, color: 'var(--p-prep)',
-      name: ['준비', 'Preparation'], tm: ['0:00 – 3:00', '0:00 – 3:00'],
-      goal: ['3분 동안 주변을 보고, 레인별 인원 균형을 맞춘다.', 'Three minutes to scout and balance players across the lanes.'],
-      tasks: [
-        ['c', '위쪽 배너로 상대 두 연맹 참여 인원 확인', 'Tap the top banners to check how many players each enemy brought'],
-        ['c', '비어 있거나 약한 레인이 없는지 확인, 고투력 방향 재확인', 'Make sure no lane is empty or weak; confirm whale directions'],
-        ['a', '첫 목표 건물 위치 확인 (시작 시 바로 출발)', 'Find your first target building (move the moment it starts)'],
-        ['c', '시작 지점은 상관없음. 우리 쪽은 항상 파란색으로 보임', 'Start side doesn\'t matter; your side always shows blue'],
-      ],
-      call: ['[준비 3분] 좌·중·우 레인 배치 확인! 고투력 따라갈 분들은 위치 잡아 주세요. 시작하면 싸우지 말고 빈 건물부터 빠르게 점령합니다.',
-             '[Prep 3 min] Check your lane: left / centre / right! Followers, line up behind your whale. When it starts, do NOT fight — grab neutral buildings fast.'] },
-    { id: 'seize', s: 180, e: 1200, color: 'var(--p-seize)',
-      name: ['점령 (땅따먹기)', 'Seize & conquer'], tm: ['3:00 – 20:00 (17분)', '3:00 – 20:00 (17 min)'],
-      goal: ['적을 죽이는 게 아니라 점령 수를 늘린다. 좌·우·중앙 확장, 바다 신전 쪽까지 올라간다.', 'Don\'t hunt kills — raise the building count. Expand left, right and centre up toward the temple.'],
-      tasks: [
-        ['a', '중립(회색) 건물을 최대한 빨리 점령 — 안에는 약한 NPC뿐', 'Capture neutral (grey) buildings as fast as possible — only weak NPCs inside'],
-        ['a', '우리 부대가 5개 넘게 쌓이면 다음 건물 눌러 <b>돌격</b> — 앞 전투가 끝나기 전에 다음 건물 공격', 'With more than 5 of our marches queued, tap the next building and <b>Advance</b> — don\'t wait for the current fight'],
-        ['c', '건물을 먹으면 <b>즉시 캡틴(임명)</b> 지정. 강하고 활발한 사람에게 높은 자리', 'Assign <b>captains immediately</b> on every capture; best slots to the strongest active players'],
-        ['w', '빈 건물만 먹지 말고 적 고투력을 묶고 앞 라인을 압박', 'Don\'t just take empty buildings — pin enemy whales and press their front'],
-        ['m', '파란 길이 이어지게 후방 연결, 갈림길 길목 지키기', 'Keep the blue path connected; hold lane-split choke points'],
-        ['m', '적 전선 뒤 비어 가는 건물 뒤 점령으로 증원 끊기', 'Back-capture thinning buildings behind enemy lines to cut reinforcements'],
-        ['f', '거점이 잡히면 1·2부대만 운영, 3부대는 대기 (연료 아끼기)', 'Once settled, run marches 1–2 only, keep 3 in reserve (save energy)'],
-        ['c', '18분쯤: 상대 주둔지 바로 앞에 강한 부대 대기 (보라→빨강, 빨강→노랑, 노랑→보라)', '~18:00: park a strong stack right next to the enemy garrison (purple→red, red→yellow, yellow→purple)'],
-        ['f', '18분쯤: 우리 24구역(주둔지) 앞 대기', '~18:00: wait in front of our zone-24 garrison'],
-      ],
-      call: ['[점령 단계] 지금은 싸움이 아니라 땅따먹기! 빈 건물 빠르게 점령하고, 부대 5개 넘게 쌓이면 다음 건물 돌격 눌러 주세요. 무·소과금은 1·2부대만 쓰고 3부대는 아껴 두기. 고투력은 적 고투력 묶어 주세요.',
-             '[Seize phase] This is a land grab, not a fight! Take neutral buildings fast; with more than 5 marches queued, hit Advance on the next building. F2P: use marches 1–2, save march 3. Whales: pin their whales.'] },
-    { id: 'garrison', s: 1200, e: 2400, color: 'var(--p-garrison)',
-      name: ['주둔지 점령', 'Garrison occupation'], tm: ['20:00 – 40:00 (20분)', '20:00 – 40:00 (20 min)'],
-      goal: ['24구역 주둔지(1,800/분 + 금색 캡틴 6만 에너지) 확보·방어. 본진을 지키면서 빈 곳을 줍는다.', 'Take and hold the zone-24 garrisons (1,800/min + gold 60k-energy captain). Defend home, pick up gaps.'],
-      tasks: [
-        ['a', '20:00 열리자마자 우리 주둔지 점령 — 늦으면 상대가 먼저 들어옴', 'Take our garrison the second it opens at 20:00 — late means the enemy gets it'],
-        ['w', '중앙 통로가 뚫리면 힘 대 힘. 상대 주둔지 공략', 'Central corridor opens: power vs power — hit the enemy garrison'],
-        ['c', '금색(6만) 캡틴 자리를 에너지가 부족한 강한 사람에게. 빨간 표시 = 빈 자리', 'Give gold (60k) captain slots to strong players low on energy; red marker = empty slot'],
-        ['f', '적진에 넘어가지 말고 본진 사수. 적 고래 뒤를 따라가며 빈 건물 재점령', 'Stay home and defend; follow behind enemy whales re-flipping empty buildings'],
-        ['m', 'NPC만 남은 빈 건물 찾기 (점수 + 쉬운 개인 점수)', 'Look for buildings held only by NPCs (points + easy personal score)'],
-        ['a', '점령 건물에서는 징집(얼굴 아이콘)으로 바로 회복 가능', 'At a held building you can conscript (face icon) to heal on the spot'],
-        ['a', '가속은 거점이 공격받는 결정적 순간에만 (충전 안 됨)', 'Speed-ups only at decisive moments (they don\'t recharge)'],
-        ['c', '30분쯤 판세 판단: 1위 노릴지, 2위 지킬지. 강한 1위가 있으면 약한 쪽과 휴전 제안도 고려', '~30:00 judgement call: play for 1st or lock 2nd. If one alliance dominates, consider a truce with the weaker one'],
-        ['w', '35분쯤: 상대 환승 허브 뒤 중앙 성소를 먼저 먹어 신전 가는 길 차단', '~35:00: take the central shrine behind the enemy twin transit hubs to cut their path to the temple'],
-      ],
-      call: ['[주둔지 단계] 24구역 주둔지 열렸습니다, 바로 점령! 무·소과금은 본진 사수 — 적 고래와 정면으로 싸우지 말고 지나간 뒤 빈 건물 다시 먹어 주세요. 가속은 거점 지킬 때만.',
-             '[Garrison phase] Zone-24 garrisons are open — take ours now! F2P: defend home — don\'t fight whales head-on, re-take buildings behind them. Speed-ups only to save a building.'] },
-    { id: 'temple', s: 2400, e: 3600, color: 'var(--p-temple)',
-      name: ['바다 신전', 'Temple onslaught'], tm: ['40:00 – 60:00 (20분)', '40:00 – 60:00 (20 min)'],
-      goal: ['신전 확보 · 유지. 끝날 때 보유 +50,000점. 동시에 뒷건물을 지킨다.', 'Take and keep the temple: +50,000 to the holder at the end — while still holding the rear.'],
-      tasks: [
-        ['a', '40:00 버블 해제. NPC 10개 중 <b>마지막(10번째) 경비를 잡는 부대</b>가 점령 — 순번 계산, 필요하면 우리 부대 후퇴로 순번 조정', '40:00 bubble drops. The march that beats the <b>last (10th) guard</b> captures — count the queue; retreat one of ours to shift the order if needed'],
-        ['w', '점령 후 방어 큐를 계속 채우기 (2대1로 싸움). 즉시 부활·급속 이동으로 복귀', 'After capture keep the defender queue full (it\'s 2-vs-1); instant revive and speed-ups to return'],
-        ['m', '신전으로 올라오는 점선(통로)을 막아 증원 끊기 — 상대 환승 허브 뒤 뒤 점령', 'Block the dotted lanes leading to the temple — back-capture behind enemy transit hubs'],
-        ['f', '뒷건물 사수 (신전만 보면 30초 만에 본진이 털림)', 'Guard the rear (temple tunnel vision loses home in 30 s)'],
-        ['a', '이제 연료는 아낄 필요 없음 — 다 써도 됨', 'Energy no longer needs saving — spend it all'],
-        ['c', '1위 연맹이 다른 쪽 신전을 뺏으려 하면 약한 부대로 공격 큐를 막는 것도 방법', 'To stop the leader taking the temple from the other team, clog the attack queue with weak marches'],
-        ['c', '전투 가속(5,000젬, 1초 전투)은 막판 신전용으로 아끼기', 'Save battle speed-up (5,000 gems, 1-s battles) for the temple near the end'],
-        ['c', '58:00 마지막 2분: 주둔지 잃어도 3,600점, 신전은 +53,600 — 신전 올인 여부 결정', '58:00 last 2 min: a garrison is worth 3,600, the temple +53,600 — decide whether to go all-in'],
-        ['a', '개인 점수 12만 못 채운 사람은 NPC·적 부대 처치로 마저 채우기', 'Anyone below 120,000 personal points: finish it on NPCs and enemy marches'],
-      ],
-      call: ['[바다 신전] 신전 열렸습니다! 마지막 경비 잡는 부대가 점령 — 순번 맞춰 들어가 주세요. 점령하면 방어 계속 채우기. 무·소과금은 뒷건물 지켜 주세요. 이제 연료 다 써도 됩니다. 끝날 때까지 절대 나가지 마세요!',
-             '[Temple of Tides] Temple is open! The march that beats the last guard takes it — time your entry. Once ours, keep the defence queue full. F2P: hold the rear. Spend all your energy now. Do NOT leave before the end!'] },
-    { id: 'end', s: 3600, e: Infinity, color: 'var(--p-prep)',
-      name: ['집계', 'Final tally'], tm: ['60:00', '60:00'],
-      goal: ['끝날 때 신전 보유 연맹 +50,000. 집계 때 전장에 있어야 보상.', 'Temple holder at the end gets +50,000. You must be in the battlefield for the tally.'],
-      tasks: [
-        ['a', '집계가 끝날 때까지 나가지 않기', 'Stay until the tally is done'],
-        ['c', '결과 스크린샷 · 다음 경기 개선점 기록 (참여 인원, 놓친 주둔지·통로)', 'Screenshot results, note what to fix (attendance, lost garrisons / lanes)'],
-      ],
-      call: ['[집계] 수고하셨습니다! 집계 끝날 때까지 나가지 마세요. 보상 꼭 확인!', '[Tally] Great work everyone! Stay until the tally finishes and check your rewards!'] },
+  // ───── 단계 (EN, KO) ─────
+  const PH = [
+    { id: 'pre', s: -Infinity, e: 0, c: 'var(--p-prep)', name: ['Before the match', '경기 전'], tm: ['', ''],
+      goal: ['Get everyone in with buffs on, and lanes decided.', '모두 입장, 버프 켜기, 레인 확정.'],
+      tasks: [['C', 'Check Legion 1 roster and lanes (Legion 1 tab)', '군단 1 명단·레인 확인(군단 1 탭)'],
+        ['', 'Recall all marches, then enter', '출정 부대 회수 후 입장'],
+        ['', 'Pop pet buffs and battle consumables now', '펫 버프·전투 소모품 지금 켜기'],
+        ['', 'F2P: best heroes in one march', '무과금: 최강 영웅을 한 부대에']],
+      call: ['[Tri-Alliance] Starting soon! Recall your marches and enter now. Pop pet + battle buffs. Check your lane on the board. Stay until the very end — no rewards if you leave before the tally.',
+             '[3대 연맹전] 곧 시작! 출정 부대 회수하고 입장해 주세요. 펫·전투 버프 지금 켜기. 레인은 운영판에서 확인. 끝날 때까지 나가지 마세요(집계 때 없으면 보상 없음).'] },
+    { id: 'prep', s: 0, e: 180, c: 'var(--p-prep)', name: ['Preparation', '준비'], tm: ['0:00–3:00', '0:00–3:00'],
+      goal: ['3 minutes: scout and line up behind your whale.', '3분: 정찰하고 고투력 뒤에 줄서기.'],
+      tasks: [['C', 'Tap the top banners — how many players did each enemy bring?', '위쪽 배너로 상대 참여 인원 확인'],
+        ['C', 'No empty or weak lane', '비거나 약한 레인 없게'],
+        ['', 'Pick your first neutral building', '첫 빈 건물 정해 두기']],
+      call: ['[Prep] Check your lane: left / centre / right, and follow your whale. When it starts, do NOT fight — grab neutral buildings fast.',
+             '[준비] 좌·중·우 레인 확인, 고투력 따라가기. 시작하면 싸우지 말고 빈 건물부터 빠르게 점령!'] },
+    { id: 'seize', s: 180, e: 1200, c: 'var(--p-seize)', name: ['Seize & conquer', '점령'], tm: ['3:00–20:00', '3:00–20:00'],
+      goal: ['Land grab, not kills. Expand all three lanes.', '킬이 아니라 땅따먹기. 세 레인 모두 확장.'],
+      tasks: [['', 'Neutral buildings fast — with more than 5 marches queued, tap the next building and Advance', '빈 건물 빠르게 — 우리 부대 5개 넘게 쌓이면 다음 건물 눌러 돌격'],
+        ['C', 'Assign a captain on every capture (gold to the strongest)', '점령할 때마다 캡틴 지정(금색은 가장 강한 사람)'],
+        ['★', 'Whales: pin enemy whales, press their front', '고투력: 적 고투력 묶고 앞 라인 압박'],
+        ['', 'F2P: marches 1–2 only, keep 3 in reserve', '무·소과금: 1·2부대만, 3부대 대기'],
+        ['C', '~18:00: strong stack next to the enemy garrison, F2P at ours', '18분쯤: 강한 부대는 상대 주둔지 옆, 무과금은 우리 주둔지 앞']],
+      call: ['[Seize] Land grab, not fights! Take neutral buildings fast and hit Advance on the next one. F2P: marches 1–2 only, save march 3. Whales: pin their whales.',
+             '[점령] 싸움이 아니라 땅따먹기! 빈 건물 빠르게, 다음 건물 돌격. 무·소과금은 1·2부대만, 3부대 아끼기. 고투력은 적 고투력 묶기.'] },
+    { id: 'garrison', s: 1200, e: 2400, c: 'var(--p-garrison)', name: ['Garrisons', '주둔지'], tm: ['20:00–40:00', '20:00–40:00'],
+      goal: ['Take and hold the garrisons. Defend home.', '주둔지 확보·방어. 본진 지키기.'],
+      tasks: [['', 'Take our garrison the second it opens', '열리자마자 우리 주둔지 점령'],
+        ['C', 'Gold captain slots to strong players low on energy', '금색 캡틴은 에너지 부족한 강한 사람에게'],
+        ['', 'F2P: stay home, re-take buildings behind enemy whales', '무·소과금: 본진 사수, 적 고래 지나간 뒤 재점령'],
+        ['C', '~30:00: decide — play for 1st or lock 2nd (Score tab)', '30분쯤: 1위 노릴지 2위 지킬지 판단(점수 탭)'],
+        ['★', '~35:00: take the central shrine behind their hubs to block the temple path', '35분쯤: 상대 허브 뒤 중앙 성소로 신전 길 차단']],
+      call: ['[Garrisons] Garrisons are open — take ours now! F2P: defend home and re-take what enemy whales leave behind. Speed-ups only to save a building.',
+             '[주둔지] 주둔지 열렸습니다, 바로 점령! 무·소과금은 본진 사수, 적 고래 지나간 뒤 다시 먹기. 가속은 거점 지킬 때만.'] },
+    { id: 'temple', s: 2400, e: 3600, c: 'var(--p-temple)', name: ['Temple of Tides', '바다 신전'], tm: ['40:00–60:00', '40:00–60:00'],
+      goal: ['Hold the temple at the end (+50,000) — and keep the rear.', '끝날 때 신전 보유(+50,000) — 뒷건물도 지키기.'],
+      tasks: [['', 'The march that beats the 10th (last) guard captures — time the queue', '10번째(마지막) 경비를 잡는 부대가 점령 — 순번 맞추기'],
+        ['★', 'Keep the defence queue full; revive and come back', '방어 큐 계속 채우기, 부활해서 복귀'],
+        ['', 'Block the lanes up to the temple; F2P guard the rear', '신전 올라오는 길 막기, 무과금은 뒷건물'],
+        ['', 'Energy: spend it all now', '연료: 이제 다 써도 됨'],
+        ['C', '58:00 — temple +53,600 vs garrison 3,600: go all-in?', '58분 — 신전 +53,600 vs 주둔지 3,600: 올인?']],
+      call: ['[Temple] Temple is open! The march that beats the last guard takes it. Once ours, keep the defence queue full. F2P: hold the rear. Spend all energy. Do NOT leave before the end!',
+             '[바다 신전] 신전 열림! 마지막 경비 잡는 부대가 점령. 잡으면 방어 계속 채우기. 무·소과금은 뒷건물. 연료 다 써도 됨. 끝까지 나가지 마세요!'] },
+    { id: 'end', s: 3600, e: Infinity, c: 'var(--p-prep)', name: ['Tally', '집계'], tm: ['60:00', '60:00'],
+      goal: ['Stay until the tally finishes.', '집계 끝날 때까지 남기.'],
+      tasks: [['', 'Don\'t leave — check rewards', '나가지 말고 보상 확인'], ['C', 'Screenshot the result', '결과 스크린샷']],
+      call: ['[Tally] Great work! Stay until the tally finishes and check your rewards.', '[집계] 수고하셨습니다! 집계 끝날 때까지 나가지 마세요.'] },
   ];
-  const BAR = PHASES.filter(p => p.id !== 'end');
-  const TMIN = -600, TMAX = 3600, SPAN = TMAX - TMIN;
-
-  const EVENTS = [
-    { t: -300, ko: '입장 · 버프 켜기 · 출정 부대 회수', en: 'Enter · pop buffs · recall marches' },
-    { t: 0, ko: '준비 단계 — 상대 인원·레인 확인', en: 'Prep — check enemy numbers and lanes' },
-    { t: 120, ko: '1분 뒤 전투 시작 — 첫 목표 정하기', en: 'Battle in 1 min — pick first targets' },
-    { t: 180, ko: '전투 시작 — 빈 건물 점령, 돌격', en: 'Battle starts — grab neutrals, Advance' },
-    { t: 600, ko: '캡틴 자리 점검 (빈 자리 · 에너지 가득 찬 사람)', en: 'Captain check (empty slots, players at full energy)' },
-    { t: 1080, ko: '주둔지 2분 전 — 우리 24구역 · 상대 주둔지 앞 대기', en: 'Garrisons in 2 min — wait at our zone 24 and the enemy garrison' },
-    { t: 1200, ko: '주둔지 개방 — 즉시 점령', en: 'Garrisons open — take them now' },
-    { t: 1800, ko: '판세 판단 — 1위 노릴지 2위 지킬지', en: 'Judgement call — play for 1st or lock 2nd' },
-    { t: 2100, ko: '신전 5분 전 — 중앙 성소로 상대 길 차단, 신전 앞 집결', en: 'Temple in 5 min — cut their path at the central shrine, gather at the temple' },
-    { t: 2370, ko: '신전 30초 전 — 공격 순번(10번째 경비) 맞추기', en: 'Temple in 30 s — time the queue for the 10th guard' },
-    { t: 2400, ko: '바다 신전 버블 해제 — 연료 다 써도 됨', en: 'Temple bubble drops — spend all energy' },
-    { t: 3000, ko: '10분 남음 — 점수 예측으로 신전 올인 판단', en: '10 min left — use the projection to decide on the temple' },
-    { t: 3480, ko: '마지막 2분 — 신전 +53,600 vs 주둔지 3,600', en: 'Last 2 min — temple +53,600 vs garrison 3,600' },
-    { t: 3600, ko: '집계 — 나가지 말 것', en: 'Tally — do not leave' },
+  const CUES = [
+    [-120, 'Enter · buffs on · marches recalled', '입장 · 버프 · 출정 부대 회수'],
+    [0, 'Prep — check enemy numbers', '준비 — 상대 인원 확인'],
+    [180, 'Battle — grab neutrals, Advance', '전투 시작 — 빈 건물, 돌격'],
+    [600, 'Captain check', '캡틴 자리 점검'],
+    [1080, 'Garrisons in 2 min — get in position', '주둔지 2분 전 — 앞에서 대기'],
+    [1200, 'Garrisons open', '주둔지 개방'],
+    [1800, 'Judgement: 1st or 2nd?', '판단: 1위? 2위?'],
+    [2100, 'Temple in 5 min — block their path', '신전 5분 전 — 상대 길 차단'],
+    [2370, 'Temple in 30 s — time the queue', '신전 30초 전 — 순번 맞추기'],
+    [2400, 'Temple open — spend all energy', '신전 개방 — 연료 다 쓰기'],
+    [3480, 'Last 2 min — temple all-in?', '마지막 2분 — 신전 올인?'],
+    [3600, 'Tally — don\'t leave', '집계 — 나가지 말 것'],
   ];
 
   // ───── 시계 ─────
-  let t = 0, playing = false, live = LS.get('tri_live', null);   // live = 경기 시작 시각(ms)
-  let lastTick = 0;
-  const fmt = sec => { const neg = sec < 0; sec = Math.abs(Math.round(sec)); const m = Math.floor(sec / 60), s = sec % 60; return (neg ? '−' : '') + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'); };
-  const phaseAt = x => PHASES.find(p => x >= p.s && x < p.e);
-  const pct = x => ((Math.min(Math.max(x, TMIN), TMAX) - TMIN) / SPAN) * 100;
-
+  let t = 0, live = LS.get('tri_live', null);
+  if (live && (Date.now() - live) / 1000 > 3 * 3600) live = null;
+  const fmt = sec => { const neg = sec < 0; sec = Math.abs(Math.round(sec)); return (neg ? '−' : '') + String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); };
+  const phaseAt = x => PH.find(p => x >= p.s && x < p.e);
+  const pct = x => Math.min(100, Math.max(0, x / 36));
+  let shown = '';
+  function renderClock() {
+    if (live) t = (Date.now() - live) / 1000;
+    const p = phaseAt(t), i = I();
+    $('#clockT').textContent = fmt(t);
+    const bd = $('#badge'); bd.textContent = p.name[i]; bd.style.background = p.c;
+    const nx = CUES.find(c => c[0] > t);
+    $('#nextLine').innerHTML = nx ? L('Next', '다음') + ': ' + nx[1 + i] + ' · <b>' + fmt(nx[0] - t) + '</b>' : '';
+    $('#barCur').style.left = pct(t) + '%';
+    if (document.activeElement !== $('#tRange')) $('#tRange').value = Math.round(t);
+    if (shown !== p.id + lang) { shown = p.id + lang; renderPhase(p); }
+    renderCues();
+    if (!remManual) $('#remMin').value = Math.round(Math.min(60, Math.max(0, (3600 - t) / 60)));
+  }
   function buildBar() {
-    const bar = $('#phaseBar');
-    bar.innerHTML = '';
-    for (const p of BAR) {
-      const s = Math.max(p.s, TMIN), d = document.createElement('div');
-      d.style.width = (pct(p.e) - pct(s)) + '%'; d.style.background = p.color;
-      d.textContent = p.id === 'pre' ? L('경기 전', 'Pre') : p.name[lang === 'en' ? 1 : 0].replace(/ \(.*\)/, '');
-      d.title = p.name[lang === 'en' ? 1 : 0];
-      bar.appendChild(d);
-    }
-    const c = document.createElement('div'); c.className = 'cursor'; c.id = 'cursor'; bar.appendChild(c);
+    $('#bar').innerHTML = PH.slice(1, 5).map(p => `<div style="width:${pct(p.e) - pct(p.s)}%;background:${p.c}"></div>`).join('') + '<span class="cur" id="barCur"></span>';
   }
-
-  let shownPhase = null;
-  function render() {
-    const p = phaseAt(t), i = lang === 'en' ? 1 : 0;
-    $('#clockTime').textContent = fmt(t);
-    const badge = $('#phaseBadge'); badge.textContent = p.name[i]; badge.style.background = p.color;
-    $('#cursor').style.left = pct(t) + '%';
-    if (document.activeElement !== $('#tRange')) $('#tRange').value = Math.min(Math.max(Math.round(t), TMIN), 3660);
-    const nx = EVENTS.find(e => e.t > t);
-    $('#nextLine').innerHTML = nx ? L('다음', 'Next') + ': ' + (lang === 'en' ? nx.en : nx.ko) + ' — <b>' + fmt(nx.t - t).replace('−', '') + '</b> ' + L('후', 'to go') : L('경기 종료', 'Match over');
-    if (shownPhase !== p.id + lang) { shownPhase = p.id + lang; renderNow(p); renderFlow(p); }
-    renderEvents();
-    if (!$('#remManual').checked) { $('#remMin').value = +(Math.min(60, Math.max(0, (TMAX - t) / 60))).toFixed(1); }
-    renderScore();
-    const ln = $('#liveNote');
-    ln.textContent = live ? L('실시간 모드: ', 'Live: ') + new Date(live).toLocaleTimeString(lang === 'en' ? 'en-US' : 'ko-KR', { hour: '2-digit', minute: '2-digit' }) + L(' 시작 기준. 슬라이더를 움직이면 실시간이 꺼집니다.', ' start. Moving the slider turns live mode off.')
-      : L('연습 모드: 슬라이더나 재생으로 단계를 넘겨 보세요. 경기 때는 "지금 경기 시작" 또는 시작 시각을 넣고 "실시간 맞추기".', 'Practice mode: drag the slider or press Play. During the match press "Match starts now" or set the start time and "Go live".');
-    $('#liveSetBtn').classList.toggle('on', !!live);
-  }
-
-  function renderNow(p) {
-    const i = lang === 'en' ? 1 : 0;
-    $('#nowPhase').textContent = p.name[i] + ' · ' + p.tm[i];
+  function renderPhase(p) {
+    const i = I(), done = LS.get('tri_done', {});
+    $('#nowTitle').textContent = p.name[i] + (p.tm[i] ? ' · ' + p.tm[i] : '');
     $('#nowGoal').textContent = p.goal[i];
-    const done = LS.get('tri_done', {});
-    const ul = $('#nowTasks'); ul.innerHTML = '';
-    p.tasks.forEach((tk, k) => {
-      const key = p.id + ':' + k, li = document.createElement('li');
-      const who = tk[0] === 'a' ? '' : `<span class="who ${tk[0]}">${tk[0].toUpperCase()}</span>`;
-      li.innerHTML = `<input type="checkbox" ${done[key] ? 'checked' : ''} aria-label="done"><span>${who}${tk[1 + i]}</span>`;
-      li.classList.toggle('done', !!done[key]);
-      li.querySelector('input').addEventListener('change', e => { const d = LS.get('tri_done', {}); if (e.target.checked) d[key] = 1; else delete d[key]; LS.set('tri_done', d); li.classList.toggle('done', e.target.checked); });
-      ul.appendChild(li);
-    });
-    $('#callText').value = p.call[i];
+    $('#nowTasks').innerHTML = p.tasks.map((tk, k) => { const key = p.id + k; return `<li class="${done[key] ? 'done' : ''}"><label><input type="checkbox" data-k="${key}" ${done[key] ? 'checked' : ''}><span>${tk[0] ? `<span class="who">${tk[0] === 'C' ? L('Cmd', '지휘') : tk[0]}</span>` : ''}${tk[1 + i]}</span></label></li>`; }).join('');
+    $('#nowTasks').querySelectorAll('input').forEach(cb => cb.onchange = () => { const d = LS.get('tri_done', {}); if (cb.checked) d[cb.dataset.k] = 1; else delete d[cb.dataset.k]; LS.set('tri_done', d); cb.closest('li').classList.toggle('done', cb.checked); });
+    $('#callText').textContent = p.call[i];
   }
-
-  function renderFlow(cur) {
-    const i = lang === 'en' ? 1 : 0, box = $('#flowList');
-    box.innerHTML = '';
-    for (const p of PHASES) {
-      const a = document.createElement('article');
-      a.className = 'phase' + (p.id === cur.id ? ' cur' : '');
-      a.style.setProperty('--pc', p.color);
-      a.innerHTML = `<header><h3>${p.name[i]}</h3><span class="tm">${p.tm[i]}</span></header><p class="goal">${p.goal[i]}</p><ul>${p.tasks.map(tk => `<li>${tk[0] === 'a' ? '' : `<span class="who ${tk[0]}">${tk[0].toUpperCase()}</span>`}${tk[1 + i]}</li>`).join('')}</ul>`;
-      box.appendChild(a);
-    }
+  function cueHtml(list) {
+    return list.map(c => { const d = c[0] - t, cls = d <= 0 && d > -45 ? 'now' : d < 0 ? 'past' : d <= 120 ? 'soon' : '';
+      return `<li class="${cls}"><span class="t">${fmt(c[0]).replace(/^00:00$/, '00:00')}</span><span>${c[1 + I()]}</span><span class="in">${d > 0 ? fmt(d) : d > -45 ? L('now', '지금') : ''}</span></li>`; }).join('');
   }
-
-  function renderEvents() {
-    const ol = $('#eventList');
-    const html = EVENTS.map(e => {
-      const d = e.t - t, cls = d <= 0 && d > -45 ? 'now' : d < 0 ? 'past' : d <= 120 ? 'soon' : '';
-      const inTxt = d > 0 ? fmt(d) : d > -45 ? L('지금', 'now') : '';
-      return `<li class="${cls}"><span class="t">${fmt(e.t)}</span><span>${lang === 'en' ? e.en : e.ko}</span><span class="in">${inTxt}</span></li>`;
-    }).join('');
-    if (ol.innerHTML !== html) ol.innerHTML = html;
+  function renderCues() {
+    const up = CUES.filter(c => c[0] - t > -45).slice(0, 3);
+    const h1 = cueHtml(up), h2 = cueHtml(CUES);
+    if ($('#cues').innerHTML !== h1) $('#cues').innerHTML = h1;
+    if ($('#cuesAll').innerHTML !== h2) $('#cuesAll').innerHTML = h2;
   }
-
-  function setT(x, keepLive) { t = Math.min(Math.max(x, TMIN), 3660); if (!keepLive && live) { live = null; LS.set('tri_live', null); } render(); }
-
-  function loop(now) {
-    if (live) { t = (Date.now() - live) / 1000; render(); }
-    else if (playing) {
-      const dt = lastTick ? (now - lastTick) / 1000 : 0;
-      t += dt * +$('#speedSel').value;
-      if (t >= 3660) { t = 3660; playing = false; updatePlay(); }
-      render();
-    }
-    lastTick = now;
-    requestAnimationFrame(loop);
-  }
-  function updatePlay() { $('#playBtn').innerHTML = playing ? '❚❚ ' + L('멈춤', 'Pause') : '▶ ' + L('재생', 'Play'); }
-
-  $('#tRange').addEventListener('input', e => { playing = false; updatePlay(); setT(+e.target.value); });
-  document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => setT(t + +b.dataset.step)));
-  document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => { playing = false; updatePlay(); setT(+b.dataset.jump); }));
-  $('#playBtn').addEventListener('click', () => { if (live) { live = null; LS.set('tri_live', null); } if (t >= 3600) t = TMIN; playing = !playing; lastTick = 0; updatePlay(); render(); });
-  $('#liveNowBtn').addEventListener('click', () => { live = Date.now(); LS.set('tri_live', live); playing = false; updatePlay(); render(); });
-  $('#liveSetBtn').addEventListener('click', () => {
-    const v = $('#startTime').value;
-    if (!v) { toast(L('시작 시각을 먼저 넣으세요', 'Set the start time first')); return; }
-    const [h, m] = v.split(':').map(Number), d = new Date(); d.setHours(h, m, 0, 0);
-    if (d.getTime() - Date.now() > 12 * 3600e3) d.setDate(d.getDate() - 1);   // 자정 넘김
-    else if (Date.now() - d.getTime() > 12 * 3600e3) d.setDate(d.getDate() + 1);
-    live = d.getTime(); LS.set('tri_live', live); playing = false; updatePlay(); render();
-  });
-  if (live && (Date.now() - live) / 1000 > 3 * 3600) { live = null; LS.set('tri_live', null); }   // 오래된 경기 시각은 버림
+  $('#startNow').onclick = () => { live = Date.now(); LS.set('tri_live', live); renderClock(); };
+  $('#startTime').onchange = e => { const v = e.target.value; if (!v) return; const [h, m] = v.split(':').map(Number), d = new Date(); d.setHours(h, m, 0, 0);
+    if (d - Date.now() > 12 * 3600e3) d.setDate(d.getDate() - 1); live = d.getTime(); LS.set('tri_live', live); renderClock(); };
+  $('#stopLive').onclick = () => { live = null; LS.set('tri_live', null); t = 0; $('#startTime').value = ''; renderClock(); };
+  $('#tRange').oninput = e => { live = null; LS.set('tri_live', null); t = +e.target.value; renderClock(); };
+  $('#copyCall').onclick = () => copy($('#callText').textContent, L('Copied — paste into alliance chat', '복사했습니다 — 연맹 채팅에 붙여 넣으세요'));
   if (live) { const d = new Date(live); $('#startTime').value = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 
-  // ───── 점수 예측 ─────
-  const EX = { names: null, score: [351000, 320000, 259000], rate: [7800, 7080, 5400], holder: -1 };
-  let S = LS.get('tri_score', null) || JSON.parse(JSON.stringify(EX));
-  const teamNames = () => S.names || [L('우리', 'Us'), L('상대 A', 'Enemy A'), L('상대 B', 'Enemy B')];
-  const tb = $('#scoreTbl tbody');
-  function buildScoreRows() {
-    tb.innerHTML = '';
-    const nm = teamNames();
-    for (let k = 0; k < 3; k++) {
-      const tr = document.createElement('tr'); if (k === 0) tr.className = 'us';
-      tr.innerHTML = `<td class="name"><input type="text" data-f="name" value="${nm[k].replace(/"/g, '&quot;')}" maxlength="16"></td>
-        <td class="r"><input type="number" data-f="score" min="0" step="1000" value="${S.score[k]}"></td>
-        <td class="r"><input type="number" data-f="rate" min="0" step="100" value="${S.rate[k]}"></td>
-        <td><label><input type="radio" name="holder" value="${k}" ${S.holder === k ? 'checked' : ''}> ${L('보유', 'holds')}</label></td>
-        <td class="r num" data-o="final"></td><td class="r" data-o="rank"></td>`;
-      tr.querySelectorAll('input[data-f]').forEach(inp => inp.addEventListener('input', () => {
-        if (inp.dataset.f === 'name') { S.names = teamNames().slice(); S.names[k] = inp.value || '?'; }
-        else S[inp.dataset.f][k] = Math.max(0, +inp.value || 0);
-        LS.set('tri_score', S); renderScore();
-      }));
-      tb.appendChild(tr);
-    }
-    document.querySelectorAll('input[name="holder"]').forEach(r => { r.checked = +r.value === S.holder; r.onchange = () => { S.holder = +r.value; LS.set('tri_score', S); renderScore(); }; });
+  // ───── 군단 1 ─────
+  const MEM = new Map((window.TRI_MEMBERS || []).map(([n, r, p]) => [n, { n, r, p }]));
+  const LG = window.TRI_LEGION1 || { leaders: [], play: [], sub: [] };
+  const WHALE = 100, MID = 60;
+  const players = LG.play.map(n => MEM.get(n) || { n, r: 0, p: 0 }).sort((a, b) => b.p - a.p);
+  const roleOf = m => m.p >= WHALE ? 'w' : m.p >= MID ? 'm' : 'f';
+  const LANES = ['L', 'C', 'R'];
+  const laneName = k => ({ L: L('Left', '좌'), C: L('Centre', '중'), R: L('Right', '우') }[k]);
+  function autoLanes() {
+    const sums = { L: 0, C: 0, R: 0 }, out = {};
+    for (const role of ['w', 'm', 'f']) players.filter(m => roleOf(m) === role).forEach(m => { const k = LANES.slice().sort((a, b) => sums[a] - sums[b])[0]; out[m.n] = k; sums[k] += m.p; });
+    return out;
   }
-  const fmtN = n => Math.round(n).toLocaleString(lang === 'en' ? 'en-US' : 'ko-KR');
-  function project(newHolder, rem) {
-    // 지금부터 끝까지 newHolder(−1 = 없음)가 신전을 가진다고 보고 최종 점수 계산
-    const tMin = Math.max(0, Math.min(rem, (TMAX - Math.max(TMAX - rem * 60, 2400)) / 60));   // 남은 시간 중 신전이 열려 있는 분
-    return [0, 1, 2].map(k => S.score[k] + (S.rate[k] - (S.holder === k ? 1800 : 0)) * rem + (newHolder === k ? 1800 * tMin + 50000 : 0));
+  let lanes = Object.assign(autoLanes(), LS.get('tri_lanes1', {}));
+  const fmtP = p => p.toFixed(1) + 'M';
+  function renderLegion() {
+    $('#legAt').textContent = window.TRI_MEMBERS_AT ? '· ' + window.TRI_MEMBERS_AT : '';
+    $('#legStats').innerHTML = [[L('Playing', '참전'), players.length], [L('Whales ★', '고투력 ★'), players.filter(m => roleOf(m) === 'w').length], [L('Subs', '대체'), LG.sub.length]]
+      .map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+    $('#legLeaders').textContent = LG.leaders.join(', ');
+    $('#legSubs').textContent = LG.sub.map(n => n + (MEM.get(n) ? ' ' + fmtP(MEM.get(n).p) : '')).join(', ');
+    $('#lanes').innerHTML = LANES.map(k => {
+      const ms = players.filter(m => lanes[m.n] === k), sum = ms.reduce((s, m) => s + m.p, 0);
+      return `<div class="card lane"><h3>${laneName(k)} <small>${ms.length}${L('', '명')} · ${fmtP(sum)}</small></h3><ul>${ms.map(m =>
+        `<li class="${roleOf(m) === 'w' ? 'w' : ''}"><span>${roleOf(m) === 'w' ? '★ ' : ''}${esc(m.n)}${LG.leaders.includes(m.n) ? ` <span class="tag">${L('CMD', '군단장')}</span>` : ''}</span><span class="p">${fmtP(m.p)}</span>
+        <select data-n="${esc(m.n)}" aria-label="lane">${LANES.map(x => `<option value="${x}"${x === k ? ' selected' : ''}>${laneName(x)}</option>`).join('')}</select></li>`).join('')}</ul></div>`;
+    }).join('');
+    $('#lanes').querySelectorAll('select').forEach(s => s.onchange = () => { const n = players.find(m => esc(m.n) === s.dataset.n).n; lanes[n] = s.value; const saved = LS.get('tri_lanes1', {}); saved[n] = s.value; LS.set('tri_lanes1', saved); renderLegion(); });
+    const caps = players.filter(m => roleOf(m) !== 'f').slice(0, 10);
+    $('#captains').innerHTML = caps.map((m, i) => `<span class="chip"><b>${i + 1}</b> ${esc(m.n)}</span>`).join('');
   }
-  const ranks = arr => arr.map(v => 1 + arr.filter(w => w > v).length);
+  function lineupText() {
+    const out = [L('[Tri-Alliance · Legion 1] ', '[3대 연맹전 · 군단 1] ') + players.length + L(' players', '명')];
+    for (const k of LANES) out.push(laneName(k) + ': ' + players.filter(m => lanes[m.n] === k).map(m => (roleOf(m) === 'w' ? '★' : '') + m.n).join(', '));
+    out.push(L('Subs: ', '대체: ') + LG.sub.join(', '));
+    out.push(L('Captains: ', '캡틴: ') + players.filter(m => roleOf(m) !== 'f').slice(0, 8).map(m => m.n).join(' > '));
+    out.push(L('★ = whale — follow your lane\'s whale. F2P: marches 1–2, keep 3 in reserve!', '★ = 고투력 — 같은 레인 고투력을 따라가기. 무·소과금은 1·2부대만, 3부대 대기!'));
+    return out.join('\n');
+  }
+  $('#copyLineup').onclick = () => copy(lineupText(), L('Line-up copied', '편성표를 복사했습니다'));
+  $('#resetLanes').onclick = () => { LS.set('tri_lanes1', {}); lanes = autoLanes(); renderLegion(); toast(L('Lanes auto-balanced', '레인을 다시 자동 배치했습니다')); };
+
+  // ───── 점수 ─────
+  const EX = { score: [0, 0, 0], rate: [0, 0, 0], holder: -1 };
+  let S = Object.assign({}, EX, LS.get('tri_score2', {}));
+  let remManual = false;
+  const names = () => [L('Us', '우리'), 'A', 'B'];
+  function project(h, rem) {
+    const tMin = Math.max(0, Math.min(rem, (3600 - Math.max(3600 - rem * 60, 2400)) / 60));
+    return [0, 1, 2].map(k => S.score[k] + (S.rate[k] - (S.holder === k ? 1800 : 0)) * rem + (h === k ? 1800 * tMin + 50000 : 0));
+  }
+  const ranks = a => a.map(v => 1 + a.filter(w => w > v).length);
+  function buildScore() {
+    const nm = names();
+    $('#scoreRows').innerHTML = [0, 1, 2].map(k => `<tr class="${k === 0 ? 'us' : ''}"><td><b>${nm[k]}</b></td>
+      <td><input type="number" inputmode="numeric" min="0" step="1000" data-f="score" data-k="${k}" value="${S.score[k] || ''}" placeholder="0"></td>
+      <td><input type="number" inputmode="numeric" min="0" step="100" data-f="rate" data-k="${k}" value="${S.rate[k] || ''}" placeholder="0"></td>
+      <td class="r"><input type="radio" name="holder" value="${k}" aria-label="temple"></td>
+      <td class="r num" data-o="${k}"></td><td class="r" data-rk="${k}"></td></tr>`).join('');
+    document.querySelectorAll('input[name="holder"]').forEach(r => { r.checked = +r.value === S.holder; r.onchange = () => { S.holder = +r.value; LS.set('tri_score2', S); renderScore(); }; });
+    $('#scoreRows').querySelectorAll('input[data-f]').forEach(inp => inp.oninput = () => { S[inp.dataset.f][+inp.dataset.k] = Math.max(0, +inp.value || 0); LS.set('tri_score2', S); renderScore(); });
+  }
   function renderScore() {
-    const rem = Math.max(0, +$('#remMin').value || 0), nm = teamNames();
+    const rem = Math.max(0, +$('#remMin').value || 0), nm = names();
     const fin = project(S.holder, rem), rk = ranks(fin);
-    tb.querySelectorAll('tr').forEach((tr, k) => { tr.querySelector('[data-o=final]').textContent = fmtN(fin[k]); tr.querySelector('[data-o=rank]').innerHTML = `<span class="rank${rk[k] === 1 ? ' r1' : ''}">${rk[k]}</span>`; });
-    // 판단
-    const others = [1, 2].map(k => fin[k]), top = Math.max(...others), second = Math.min(...others);
+    fin.forEach((v, k) => { $(`[data-o="${k}"]`).textContent = fmtN(v); $(`[data-rk="${k}"]`).innerHTML = `<span class="rank${rk[k] === 1 ? ' r1' : ''}">${rk[k]}</span>`; });
+    const empty = S.score.every(v => !v) && S.rate.every(v => !v);
     let v;
-    if (rk[0] === 1) {
-      const lead = fin[0] - top;
-      const threats = [1, 2].filter(x => ranks(project(x, rem))[0] > 1);   // 끝까지 신전을 잡으면 우리를 넘는 상대
-      v = L(`예상 <b>1위</b> (2위와 <b>${fmtN(lead)}</b>점 차). `, `Projected <b>1st</b> (<b>${fmtN(lead)}</b> ahead). `) +
-        (!threats.length ? L('어느 상대가 신전을 잡고 끝나도 1위가 유지되는 차이입니다. 뒷건물을 지키세요.', 'Whoever ends on the temple, you stay 1st. Guard the rear.')
-          : L(`하지만 <b>${threats.map(x => esc(nm[x])).join(' · ')}</b>이(가) 지금부터 신전을 잡고 끝나면 뒤집힙니다 → ${S.holder === 0 ? '신전을 끝까지 지키세요' : '신전을 막거나 직접 잡으세요'}.`,
-                `But if <b>${threats.map(x => esc(nm[x])).join(' / ')}</b> holds the temple from now to the end, you drop → ${S.holder === 0 ? 'keep the temple to the end' : 'deny the temple or take it yourself'}.`));
+    if (empty) v = L('Enter the numbers from the scoreboard to see the projection.', '점수판 숫자를 넣으면 예상 순위가 나옵니다.');
+    else if (rk[0] === 1) {
+      const threats = [1, 2].filter(x => ranks(project(x, rem))[0] > 1);
+      v = !threats.length ? L('<b>1st</b> whoever ends on the temple. Guard the rear.', '누가 신전을 잡고 끝나도 <b>1위</b>. 뒷건물을 지키세요.')
+        : L(`<b>1st</b> now — but if <b>${threats.map(x => nm[x]).join(' / ')}</b> holds the temple to the end, you drop. ${S.holder === 0 ? 'Keep the temple.' : 'Deny the temple or take it.'}`,
+            `지금은 <b>1위</b> — 하지만 <b>${threats.map(x => nm[x]).join(' · ')}</b>이(가) 신전을 잡고 끝나면 뒤집힙니다. ${S.holder === 0 ? '신전을 끝까지 지키세요.' : '신전을 막거나 직접 잡으세요.'}`);
     } else {
-      const gap = top - fin[0], perMin = rem > 0 ? gap / rem : Infinity;
-      const withTemple = project(0, rem), r2 = ranks(withTemple)[0];
-      v = L(`예상 <b>${rk[0]}위</b>. 1위까지 <b>${fmtN(gap)}</b>점 (남은 ${rem}분 동안 분당 <b>+${isFinite(perMin) ? fmtN(perMin) : '∞'}</b>, 주둔지 약 ${isFinite(perMin) ? (perMin / 1800).toFixed(1) : '∞'}개 분량). `,
-        `Projected <b>${rk[0] === 2 ? '2nd' : '3rd'}</b>. <b>${fmtN(gap)}</b> behind 1st (<b>+${isFinite(perMin) ? fmtN(perMin) : '∞'}</b>/min over ${rem} min ≈ ${isFinite(perMin) ? (perMin / 1800).toFixed(1) : '∞'} garrisons). `) +
-        (r2 === 1 ? L('지금부터 신전을 잡고 끝내면 <b>1위</b>가 됩니다 → 신전 올인 가치 있음.', 'Taking the temple from now to the end makes you <b>1st</b> → worth going all-in.')
-          : rk[0] === 3 && r2 <= 2 ? L(`신전을 잡아도 1위는 어렵고 <b>${r2}위</b>까지 — 2위 확보가 현실적인 목표.`, `Even with the temple 1st is out of reach, but it lifts you to <b>${r2 === 2 ? '2nd' : '3rd'}</b> — securing 2nd is the realistic goal.`)
-          : rk[0] === 2 ? L('신전을 잡아도 1위는 어렵습니다 → 2위를 지키고, 3위가 신전을 잡지 못하게 막으세요.', 'Even the temple won\'t make you 1st → lock 2nd and keep 3rd place off the temple.')
-          : L('신전을 잡아도 순위가 안 바뀝니다 → 개인 점수(12만)와 뒷건물 확보에 집중.', 'The temple won\'t change your place → focus on personal points (120k) and rear buildings.'));
+      const gap = Math.max(...fin.slice(1)) - fin[0], withT = ranks(project(0, rem))[0];
+      v = L(`<b>${rk[0] === 2 ? '2nd' : '3rd'}</b>, ${fmtN(gap)} behind 1st. `, `<b>${rk[0]}위</b>, 1위와 ${fmtN(gap)}점 차. `) +
+        (withT === 1 ? L('Holding the temple to the end makes you <b>1st</b> → go for it.', '신전을 끝까지 잡으면 <b>1위</b> → 신전 올인.')
+          : withT < rk[0] ? L(`The temple lifts you to <b>${withT === 2 ? '2nd' : withT}</b> — lock 2nd.`, `신전을 잡으면 <b>${withT}위</b>까지 — 2위 확보가 목표.`)
+          : L('The temple won\'t change your place — guard the rear and farm personal points.', '신전을 잡아도 순위가 그대로 — 뒷건물과 개인 점수에 집중.'));
     }
     $('#verdict').innerHTML = v;
-    // 시나리오 표
-    const sc = [-1, 0, 1, 2];
-    let h = `<thead><tr><th>${L('끝까지 신전 보유', 'Temple held to the end by')}</th>${nm.map((n, k) => `<th class="r">${esc(n)}</th>`).join('')}<th class="r">${esc(nm[0])} ${L('순위', 'rank')}</th></tr></thead><tbody>`;
-    for (const x of sc) {
-      const f = project(x, rem), r = ranks(f), best = Math.max(...f);
-      h += `<tr><td>${x === -1 ? L('아무도 없음', 'Nobody') : esc(nm[x])}${x === S.holder ? ' <span class="muted small">(' + L('지금', 'now') + ')</span>' : ''}</td>${f.map((v, k) => `<td class="r num${v === best ? ' best' : ''}${k === 0 ? ' us' : ''}">${fmtN(v)}</td>`).join('')}<td class="r"><span class="rank${r[0] === 1 ? ' r1' : ''}">${r[0]}</span></td></tr>`;
+    $('#scenCard').hidden = empty;
+    let h = `<thead><tr><th>${L('Temple to the end', '끝까지 신전')}</th>${nm.map(n => `<th class="r">${n}</th>`).join('')}<th class="r">${L('Our rank', '우리 순위')}</th></tr></thead><tbody>`;
+    for (const x of [-1, 0, 1, 2]) {
+      const f = project(x, rem), r = ranks(f);
+      h += `<tr><td>${x < 0 ? L('Nobody', '없음') : nm[x]}${x === S.holder ? ' <span class="muted small">(' + L('now', '지금') + ')</span>' : ''}</td>${f.map((n, k) => `<td class="r num${k === 0 ? ' us' : ''}">${fmtN(n)}</td>`).join('')}<td class="r"><span class="rank${r[0] === 1 ? ' r1' : ''}">${r[0]}</span></td></tr>`;
     }
-    $('#scenTbl').innerHTML = h + '</tbody>';
+    $('#scen').innerHTML = h + '</tbody>';
   }
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  $('#remMin').addEventListener('input', () => { $('#remManual').checked = true; renderScore(); });
-  $('#remManual').addEventListener('change', render);
-  $('#resetScore').addEventListener('click', () => { S = JSON.parse(JSON.stringify(EX)); LS.set('tri_score', S); buildScoreRows(); renderScore(); });
+  $('#remMin').oninput = () => { remManual = true; renderScore(); };
 
-  // ───── 건물 계산 ─────
-  const BLD = [
-    { id: 'temple', ko: '바다 신전', en: 'Temple', pts: 1800, en_: 0 },
-    { id: 'garrison', ko: '주둔지', en: 'Garrison', pts: 1800, en_: 60000 },
-    { id: 'hq', ko: '본부', en: 'HQ', pts: 1800, en_: 0, def: 1 },
-    { id: 'shrine', ko: '성소', en: 'Shrine', pts: 600, en_: 45000 },
-    { id: 'altar', ko: '제단', en: 'Altar', pts: null, en_: 15000 },
-  ];
-  let B = LS.get('tri_bld', null) || { n: { temple: 0, garrison: 1, hq: 1, shrine: 3, altar: 6 }, altarPts: '' };
-  function buildBld() {
-    const box = $('#bldRows'); box.innerHTML = '';
-    for (const b of BLD) {
-      const row = document.createElement('div'); row.className = 'hrow';
-      const ptsCell = b.pts === null ? `<input type="number" min="0" step="10" placeholder="?" value="${B.altarPts}" data-ap>` : `<span class="num" style="text-align:right">${fmtN(b.pts)}</span>`;
-      row.innerHTML = `<span>${lang === 'en' ? b.en : b.ko}</span><input type="number" min="0" max="30" step="1" value="${B.n[b.id] || 0}" data-n="${b.id}">${ptsCell}`;
-      box.appendChild(row);
-    }
-    box.querySelectorAll('[data-n]').forEach(i => i.addEventListener('input', () => { B.n[i.dataset.n] = Math.max(0, +i.value || 0); LS.set('tri_bld', B); calcBld(); }));
-    const ap = box.querySelector('[data-ap]'); ap.addEventListener('input', () => { B.altarPts = ap.value; LS.set('tri_bld', B); calcBld(); });
-    calcBld();
-  }
-  function calcBld() {
-    let rate = 0, energy = 0;
-    for (const b of BLD) { const n = B.n[b.id] || 0; rate += n * (b.pts === null ? (+B.altarPts || 0) : b.pts); energy += n * b.en_; }
-    $('#bldRate').textContent = fmtN(rate); $('#bldEnergy').textContent = fmtN(energy);
-    return rate;
-  }
-  $('#bldToUs').addEventListener('click', () => { S.rate[0] = calcBld(); if ((B.n.temple || 0) > 0) S.holder = 0; LS.set('tri_score', S); buildScoreRows(); renderScore(); toast(L('우리 분당 점수에 넣었습니다', 'Set as our points per minute')); });
-
-  // ───── 개인 점수 ─────
-  function calcPts() {
-    const cur = Math.max(0, +$('#myPts').value || 0), left = Math.max(0, 120000 - cur);
-    $('#ptsLeft').textContent = fmtN(left); $('#killsLeft').textContent = fmtN(Math.ceil(left / 3500));
-    $('#ptsNote').textContent = left ? L(`처치 ${Math.ceil(left / 3500)}번(적 부대·NPC 경비). 져도 1번에 1,500점이라, 지기만 하면 ${Math.ceil(left / 1500)}번. 약한 사람은 NPC만 남은 건물을 노리세요.`, `${Math.ceil(left / 3500)} kills (enemy marches or NPC guards). Losses give 1,500 each — ${Math.ceil(left / 1500)} losses alone. Weaker players: hunt NPC-only buildings.`)
-      : L('12만 점 달성! 이제 팀 점수에 집중.', '120,000 reached! Focus on team points now.');
-  }
-  $('#myPts').addEventListener('input', calcPts);
-
-  // ───── 연맹원 편성 ─────
-  const MEM = (window.TRI_MEMBERS || []).map(([n, r, p, h]) => ({ n, r, p, h }));
-  let R = Object.assign({ thW: 100, thM: 60, size: 30, offDays: 1, att: null, role: {}, leg: {}, lane: {} }, LS.get('tri_roster', {}));
-  if (!R.v) { R.offDays = 1; R.v = 2; }   // 기본: 하루 이상 미접속 숨김 (예전 저장값 7일도 한 번 1일로)
-  if (!R.att) { R.att = {}; MEM.forEach(m => { if (m.h < 24) R.att[m.n] = 1; }); }   // 처음에는 하루 안에 접속한 사람을 참가로
-  const saveR = () => LS.set('tri_roster', R);
-  const LANES = ['L', 'C', 'R', 'H'];
-  const laneName = k => ({ L: L('좌', 'Left'), C: L('중', 'Centre'), R: L('우', 'Right'), H: L('본진', 'Home') }[k] || '—');
-  const autoRole = m => m.p >= R.thW ? 'w' : m.p >= R.thM ? 'm' : 'f';
-  const roleOf = m => R.role[m.n] || autoRole(m);
-  const roleName = k => ({ w: L('고투력', 'Whale'), m: L('중투력', 'Mid'), f: L('무·소과금', 'F2P') }[k]);
-  const seen = h => h === 0 ? L('접속 중', 'online') : h < 1 ? Math.round(h * 60) + L('분 전', 'm ago') : h < 24 ? Math.round(h) + L('시간 전', 'h ago') : Math.round(h / 24) + L('일 전', 'd ago');
-  const fmtP = p => p.toFixed(1) + 'M';
-
-  function autoLineup(silent) {
-    const att = MEM.filter(m => R.att[m.n]).sort((a, b) => b.p - a.p);
-    R.leg = {}; R.lane = {};
-    att.forEach((m, i) => { R.leg[m.n] = i < R.size ? 1 : i < R.size * 2 ? 2 : 0; });
-    for (const lg of [1, 2]) {
-      // 역할별로 전투력 순 지그재그(좌→중→우→우→중→좌)로 나눠 레인 전투력을 맞춤
-      const sums = { L: 0, C: 0, R: 0 };
-      for (const role of ['w', 'm', 'f']) {
-        const list = att.filter(m => R.leg[m.n] === lg && roleOf(m) === role);
-        list.forEach(m => { const k = Object.keys(sums).sort((a, b) => sums[a] - sums[b])[0]; R.lane[m.n] = k; sums[k] += m.p; });
-      }
-    }
-    saveR();
-    if (silent !== true) { renderRoster(); toast(L('자동 편성했습니다', 'Line-up done')); }
-  }
-  if (!Object.keys(R.leg).length) autoLineup(true);   // 처음 열 때 한 번 편성해 둠
-
-  function lineupText() {
-    const out = [];
-    for (const lg of [1, 2]) {
-      const ms = MEM.filter(m => R.att[m.n] && R.leg[m.n] === lg).sort((a, b) => b.p - a.p);
-      if (!ms.length) continue;
-      out.push(`[${L('3대 연맹전 군단', 'Tri-Alliance Legion')} ${lg}] ${ms.length}${L('명', ' players')} · ${fmtP(ms.reduce((s, m) => s + m.p, 0))}`);
-      for (const k of LANES) {
-        const ls = ms.filter(m => (R.lane[m.n] || '') === k);
-        if (ls.length) out.push(`${laneName(k)}: ` + ls.map(m => m.n + (roleOf(m) === 'w' ? '★' : '')).join(', '));
-      }
-      const rest = ms.filter(m => !LANES.includes(R.lane[m.n]));
-      if (rest.length) out.push(L('레인 미정: ', 'No lane: ') + rest.map(m => m.n).join(', '));
-      out.push(L('캡틴 우선: ', 'Captain priority: ') + ms.filter(m => roleOf(m) !== 'f').slice(0, 8).map(m => m.n).join(' > '));
-      out.push('');
-    }
-    out.push(L('★ = 고투력. 고투력 뒤를 같은 레인 인원이 따라갑니다. 무·소과금은 1·2부대만 쓰고 3부대는 대기!', '★ = whale. Lane-mates follow their whale. F2P: use marches 1–2, keep 3 in reserve!'));
-    return out.join('\n').trim();
+  // ───── 가이드 단계 ─────
+  function renderGuide() {
+    const i = I();
+    $('#phaseGuide').innerHTML = PH.map(p => `<div class="ph" style="--pc:${p.c}"><b>${p.name[i]}</b> <b class="tm">${p.tm[i]}</b><div class="small">${p.goal[i]}</div><ul>${p.tasks.map(tk => `<li>${tk[1 + i]}</li>`).join('')}</ul></div>`).join('');
   }
 
-  function renderRoster() {
-    $('#thW').value = R.thW; $('#thM').value = R.thM; $('#legSize').value = R.size; $('#offDays').value = R.offDays;
-    $('#rosterSub').textContent = L(`${window.TRI_MEMBERS_AT || ''} 게임 기준 ${MEM.length}명`, `${MEM.length} members as of ${window.TRI_MEMBERS_AT || ''}`);
-    const q = ($('#rosterQ').value || '').trim().toLowerCase();
-    const show = MEM.filter(m => (R.offDays <= 0 || m.h < R.offDays * 24 || R.att[m.n]) && (!q || m.n.toLowerCase().includes(q)))
-      .sort((a, b) => (R.leg[a.n] || 9) - (R.leg[b.n] || 9) || b.p - a.p);
-    // 군단 안 캡틴 순번
-    const capRank = {};
-    for (const lg of [1, 2]) MEM.filter(m => R.att[m.n] && R.leg[m.n] === lg && roleOf(m) !== 'f').sort((a, b) => (roleOf(a) === 'w' ? 0 : 1) - (roleOf(b) === 'w' ? 0 : 1) || b.p - a.p).forEach((m, i) => { capRank[m.n] = i + 1; });
-    const opt = (cur, list) => list.map(([v, t]) => `<option value="${v}"${String(cur) === String(v) ? ' selected' : ''}>${t}</option>`).join('');
-    let h = `<thead><tr><th>${L('참가', 'Play')}</th><th>${L('이름', 'Name')}</th><th>R</th><th class="r">${L('전투력', 'Power')}</th><th>${L('최근 접속', 'Last seen')}</th><th>${L('역할', 'Role')}</th><th>${L('군단', 'Legion')}</th><th>${L('레인', 'Lane')}</th><th>${L('캡틴', 'Capt.')}</th></tr></thead><tbody>`;
-    for (const m of show) {
-      const att = !!R.att[m.n], k = esc(m.n);
-      h += `<tr class="${att ? 'att' : ''}${m.h >= 72 ? ' off' : ''}" data-n="${k}">
-        <td><input type="checkbox" data-a ${att ? 'checked' : ''} aria-label="play"></td>
-        <td>${k}</td><td>R${m.r}</td><td class="pw">${fmtP(m.p)}</td><td class="small">${seen(m.h)}</td>
-        <td><select data-role>${opt(roleOf(m), [['w', roleName('w')], ['m', roleName('m')], ['f', roleName('f')]])}</select></td>
-        <td><select data-leg>${opt(R.leg[m.n] || 0, [[0, '—'], [1, '1'], [2, '2']])}</select></td>
-        <td><select data-lane>${opt(R.lane[m.n] || '', [['', '—'], ...LANES.map(x => [x, laneName(x)])])}</select></td>
-        <td class="cap">${att && capRank[m.n] ? '#' + capRank[m.n] : ''}</td></tr>`;
-    }
-    $('#rosterTbl').innerHTML = h + '</tbody>';
-    // 요약
-    const att = MEM.filter(m => R.att[m.n]);
-    const stat = (k, v, sub) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div>${sub ? `<div class="lanes">${sub}</div>` : ''}</div>`;
-    let s = stat(L('참가 체크', 'Ticked'), att.length + ' / ' + MEM.length, ['w', 'm', 'f'].map(r => roleName(r) + ' ' + att.filter(m => roleOf(m) === r).length).join(' · '));
-    for (const lg of [1, 2]) {
-      const ms = att.filter(m => R.leg[m.n] === lg);
-      s += stat(L('군단 ', 'Legion ') + lg, ms.length + L('명', ''), fmtP(ms.reduce((a, m) => a + m.p, 0)) + ' · ' + ['L', 'C', 'R'].map(x => laneName(x) + ' ' + fmtP(ms.filter(m => R.lane[m.n] === x).reduce((a, m) => a + m.p, 0))).join(' / '));
-    }
-    $('#rosterStats').innerHTML = s;
-    $('#rosterTbl').querySelectorAll('tr[data-n]').forEach(tr => {
-      const n = MEM.find(m => esc(m.n) === tr.dataset.n).n;
-      tr.querySelector('[data-a]').onchange = e => { if (e.target.checked) R.att[n] = 1; else delete R.att[n]; saveR(); renderRoster(); };
-      tr.querySelector('[data-role]').onchange = e => { R.role[n] = e.target.value; saveR(); renderRoster(); };
-      tr.querySelector('[data-leg]').onchange = e => { R.leg[n] = +e.target.value; saveR(); renderRoster(); };
-      tr.querySelector('[data-lane]').onchange = e => { R.lane[n] = e.target.value; saveR(); renderRoster(); };
-    });
+  // ───── 탭 · 언어 ─────
+  function showTab(id) {
+    document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
+    document.querySelectorAll('section[role="tabpanel"]').forEach(s => { s.hidden = s.id !== 'tab-' + id; });
+    LS.set('tri_tab', id);
   }
-  const num = (id, key, min) => $(id).addEventListener('change', e => { R[key] = Math.max(min, +e.target.value || 0); if (key === 'thW' || key === 'thM') R.role = {}; saveR(); renderRoster(); });
-  num('#thW', 'thW', 1); num('#thM', 'thM', 1); num('#legSize', 'size', 1); num('#offDays', 'offDays', 0);
-  $('#rosterQ').addEventListener('input', renderRoster);
-  $('#attActive').addEventListener('click', () => { MEM.forEach(m => { if (m.h < 24) R.att[m.n] = 1; }); saveR(); renderRoster(); });
-  $('#attNone').addEventListener('click', () => { R.att = {}; saveR(); renderRoster(); });
-  $('#autoLineup').addEventListener('click', () => autoLineup());
-  $('#copyLineup').addEventListener('click', async () => {
-    const txt = lineupText();
-    try { await navigator.clipboard.writeText(txt); toast(L('편성표를 복사했습니다', 'Line-up copied')); }
-    catch (_) { prompt(L('복사해서 쓰세요', 'Copy this'), txt); }
-  });
-
-  // ───── 복사 · 알림 ─────
-  let toastTimer;
-  function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 1600); }
-  $('#copyCall').addEventListener('click', async () => {
-    const txt = $('#callText').value;
-    try { await navigator.clipboard.writeText(txt); } catch (_) { const ta = $('#callText'); ta.removeAttribute('readonly'); ta.select(); document.execCommand('copy'); ta.setAttribute('readonly', ''); }
-    toast(L('복사했습니다 — 연맹 채팅에 붙여 넣으세요', 'Copied — paste it into alliance chat'));
-  });
-
-  // ───── 언어 적용 ─────
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
   function applyLang(l) {
     lang = l; LS.set('tri_lang', l);
     document.documentElement.lang = l; document.documentElement.dataset.lang = l;
     document.querySelectorAll('[data-lang-btn]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.langBtn === l)));
     const u = new URL(location.href); u.searchParams.set('lang', l); history.replaceState(null, '', u);
-    shownPhase = null; buildBar(); buildScoreRows(); buildBld(); calcPts(); renderRoster(); updatePlay(); render();
+    shown = ''; buildBar(); renderClock(); renderLegion(); buildScore(); renderScore(); renderGuide();
   }
-  document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.langBtn)));
+  document.querySelectorAll('[data-lang-btn]').forEach(b => b.onclick = () => applyLang(b.dataset.langBtn));
 
+  showTab(['now', 'legion', 'score', 'guide'].includes(qs.get('tab')) ? qs.get('tab') : LS.get('tri_tab', 'now'));
   applyLang(lang);
-  requestAnimationFrame(loop);
+  setInterval(() => { if (live) { renderClock(); renderScore(); } }, 1000);
 })();
 </script>
 </body>
