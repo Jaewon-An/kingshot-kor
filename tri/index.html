@@ -769,7 +769,8 @@
 
   // ───── 연맹원 편성 ─────
   const MEM = (window.TRI_MEMBERS || []).map(([n, r, p, h]) => ({ n, r, p, h }));
-  let R = Object.assign({ thW: 100, thM: 60, size: 30, offDays: 7, att: null, role: {}, leg: {}, lane: {} }, LS.get('tri_roster', {}));
+  let R = Object.assign({ thW: 100, thM: 60, size: 30, offDays: 1, att: null, role: {}, leg: {}, lane: {} }, LS.get('tri_roster', {}));
+  if (!R.v) { R.offDays = 1; R.v = 2; }   // 기본: 하루 이상 미접속 숨김 (예전 저장값 7일도 한 번 1일로)
   if (!R.att) { R.att = {}; MEM.forEach(m => { if (m.h < 24) R.att[m.n] = 1; }); }   // 처음에는 하루 안에 접속한 사람을 참가로
   const saveR = () => LS.set('tri_roster', R);
   const LANES = ['L', 'C', 'R', 'H'];
