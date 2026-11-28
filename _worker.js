@@ -210,7 +210,7 @@ const REDIRECTS = {
   '/': '/v2/', '/index.html': '/v2/',
   '/admin': '/v1/admin', '/admin/': '/v1/admin', '/admin.html': '/v1/admin',
   '/flags': '/v1/flags', '/flags/': '/v1/flags', '/flags.html': '/v1/flags',
-  '/tri': '/3%EB%8C%80%EC%97%B0%EB%A7%B9%EC%A0%84/', '/tri/': '/3%EB%8C%80%EC%97%B0%EB%A7%B9%EC%A0%84/', '/3%EB%8C%80%EC%97%B0%EB%A7%B9%EC%A0%84': '/3%EB%8C%80%EC%97%B0%EB%A7%B9%EC%A0%84/',   // 3대연맹전 (Tri-Alliance Clash) board
+  '/tri': '/tri/', '/3%EB%8C%80%EC%97%B0%EB%A7%B9%EC%A0%84': '/tri/', '/3%EB%8C%80%EC%97%B0%EB%A7%B9%EC%A0%84/': '/tri/',   // 3대 연맹전 (Tri-Alliance Clash) board; the old Korean address goes to /tri/
 };
 
 export default {
