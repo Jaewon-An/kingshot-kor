@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#e9ece6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111513" media="(prefers-color-scheme: dark)">
 <title>Tri-Alliance Clash Commander · KOR</title>
-<meta name="description" content="Tri-Alliance Clash command board for the overall commander — live phase clock, Legion 1 lanes, score projection and a short guide. Korean / English.">
+<meta name="description" content="Tri-Alliance Clash command board for the overall commander — live phase clock, Legion 1 & 2 lanes, score projection and a short guide. Korean / English.">
 <meta property="og:title" content="Tri-Alliance Clash Commander · KOR">
-<meta property="og:description" content="Phase clock, Legion 1 lanes, score projection · 3대 연맹전 지휘 운영판">
+<meta property="og:description" content="Phase clock, Legion 1 & 2 lanes, score projection · 3대 연맹전 지휘 운영판">
 <style>
   /* /tri — 3대 연맹전(Tri-Alliance Clash) 전체 지휘자 운영판. 탭 4개(지금 · 군단 1 · 점수 · 가이드), 기본 English(?lang=ko, localStorage tri_lang).
      내용 출처: 유게플TV y0LiXKwlYC0 · WOSKing 2C2x4dbCy6E · Strat Game Sloth rDhoS5HQEEs. 명단은 members.js(게임 화면에서 읽음). */
@@ -134,7 +134,7 @@
 
 <nav class="tabs" role="tablist">
   <button type="button" role="tab" data-tab="now" aria-selected="true"><span class="en">Now</span><span class="ko">지금</span></button>
-  <button type="button" role="tab" data-tab="legion" aria-selected="false"><span class="en">Legion 1</span><span class="ko">군단 1</span></button>
+  <button type="button" role="tab" data-tab="legion" aria-selected="false"><span class="en">Legions</span><span class="ko">군단</span></button>
   <button type="button" role="tab" data-tab="score" aria-selected="false"><span class="en">Score</span><span class="ko">점수</span></button>
   <button type="button" role="tab" data-tab="guide" aria-selected="false"><span class="en">Guide</span><span class="ko">가이드</span></button>
 </nav>
@@ -181,11 +181,12 @@
 <!-- ───── 군단 1 ───── -->
 <section role="tabpanel" id="tab-legion" hidden>
   <div class="card">
-    <h2><span class="en">Legion 1 — from the game</span><span class="ko">군단 1 — 게임 명단</span> <span class="small muted" id="legAt"></span></h2>
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0"><span class="en">Line-up from the game</span><span class="ko">게임 참전 명단</span> <span class="small muted" id="legAt"></span></h2>
+      <div class="seg" role="group" aria-label="Legion"><button type="button" data-leg="1" aria-pressed="true"><span class="en">Legion 1</span><span class="ko">군단 1</span></button><button type="button" data-leg="2" aria-pressed="false"><span class="en">Legion 2</span><span class="ko">군단 2</span></button></div></div>
     <div class="stats" id="legStats"></div>
     <p class="small" style="margin:10px 0 4px"><b><span class="en">Legion commanders</span><span class="ko">군단장</span>:</b> <span id="legLeaders"></span>
       · <b><span class="en">Subs</span><span class="ko">대체</span>:</b> <span id="legSubs"></span></p>
-    <p class="small muted" style="margin:0"><span class="en">★ = whale (100M+). Each lane follows its whales. Lanes are auto-balanced by power — change one with its menu (saved on this device).</span><span class="ko">★ = 고투력(100M 이상). 같은 레인 인원은 그 고투력을 따라갑니다. 레인은 전투력 균형으로 자동 배치 — 이름 옆 메뉴로 바꿀 수 있습니다(이 기기에 저장).</span></p>
+    <p class="small muted" style="margin:0"><span class="en">★ = lane lead (the legion's 6 strongest, 2 per lane). Each lane follows its ★. Lanes are auto-balanced by power — change one with its menu (saved on this device).</span><span class="ko">★ = 레인 리더(군단에서 가장 강한 6명, 레인마다 2명). 같은 레인 인원은 그 ★를 따라갑니다. 레인은 전투력 균형으로 자동 배치 — 이름 옆 메뉴로 바꿀 수 있습니다(이 기기에 저장).</span></p>
   </div>
   <div class="lanes" id="lanes"></div>
   <div class="card">
@@ -319,7 +320,7 @@
   const PH = [
     { id: 'pre', s: -Infinity, e: 0, c: 'var(--p-prep)', name: ['Before the match', '경기 전'], tm: ['', ''],
       goal: ['Get everyone in with buffs on, and lanes decided.', '모두 입장, 버프 켜기, 레인 확정.'],
-      tasks: [['C', 'Check Legion 1 roster and lanes (Legion 1 tab)', '군단 1 명단·레인 확인(군단 1 탭)'],
+      tasks: [['C', 'Check both legions\' rosters and lanes (Legions tab)', '군단 1·2 명단·레인 확인(군단 탭)'],
         ['', 'Recall all marches, then enter', '출정 부대 회수 후 입장'],
         ['', 'Pop pet buffs and battle consumables now', '펫 버프·전투 소모품 지금 켜기'],
         ['', 'F2P: best heroes in one march', '무과금: 최강 영웅을 한 부대에']],
@@ -428,47 +429,54 @@
   $('#copyCall').onclick = () => copy($('#callText').textContent, L('Copied — paste into alliance chat', '복사했습니다 — 연맹 채팅에 붙여 넣으세요'));
   if (live) { const d = new Date(live); $('#startTime').value = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 
-  // ───── 군단 1 ─────
+  // ───── 군단 (1 · 2) ─────
   const MEM = new Map((window.TRI_MEMBERS || []).map(([n, r, p]) => [n, { n, r, p }]));
-  const LG = window.TRI_LEGION1 || { leaders: [], play: [], sub: [] };
-  const WHALE = 100, MID = 60;
-  const players = LG.play.map(n => MEM.get(n) || { n, r: 0, p: 0 }).sort((a, b) => b.p - a.p);
-  const roleOf = m => m.p >= WHALE ? 'w' : m.p >= MID ? 'm' : 'f';
+  const LEGS = { 1: window.TRI_LEGION1, 2: window.TRI_LEGION2 };
+  let leg = ['1', '2'].includes(qs.get('leg')) ? +qs.get('leg') : LS.get('tri_leg', 1);
+  if (!LEGS[leg]) leg = 1;
   const LANES = ['L', 'C', 'R'];
   const laneName = k => ({ L: L('Left', '좌'), C: L('Centre', '중'), R: L('Right', '우') }[k]);
+  const fmtP = p => p.toFixed(1) + 'M';
+  const LG = () => LEGS[leg] || { leaders: [], play: [], sub: [] };
+  const players = () => LG().play.map(n => MEM.get(n) || { n, r: 0, p: 0 }).sort((a, b) => b.p - a.p);
+  const leads = () => new Set(players().slice(0, 6).map(m => m.n));   // ★ 레인 리더 = 군단에서 가장 강한 6명 (레인마다 2명)
   function autoLanes() {
-    const sums = { L: 0, C: 0, R: 0 }, out = {};
-    for (const role of ['w', 'm', 'f']) players.filter(m => roleOf(m) === role).forEach(m => { const k = LANES.slice().sort((a, b) => sums[a] - sums[b])[0]; out[m.n] = k; sums[k] += m.p; });
+    const ps = players(), ld = leads(), sums = { L: 0, C: 0, R: 0 }, out = {};
+    for (const grp of [ps.filter(m => ld.has(m.n)), ps.filter(m => !ld.has(m.n))])
+      grp.forEach(m => { const k = LANES.slice().sort((a, b) => sums[a] - sums[b])[0]; out[m.n] = k; sums[k] += m.p; });
     return out;
   }
-  let lanes = Object.assign(autoLanes(), LS.get('tri_lanes1', {}));
-  const fmtP = p => p.toFixed(1) + 'M';
+  const laneKey = () => 'tri_lanes' + leg;
+  const lanesNow = () => Object.assign(autoLanes(), LS.get(laneKey(), {}));
   function renderLegion() {
+    const g = LG(), ps = players(), ld = leads(), lanes = lanesNow();
+    document.querySelectorAll('[data-leg]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.leg === leg)));
     $('#legAt').textContent = window.TRI_MEMBERS_AT ? '· ' + window.TRI_MEMBERS_AT : '';
-    $('#legStats').innerHTML = [[L('Playing', '참전'), players.length], [L('Whales ★', '고투력 ★'), players.filter(m => roleOf(m) === 'w').length], [L('Subs', '대체'), LG.sub.length]]
+    $('#legStats').innerHTML = [[L('Playing', '참전'), ps.length], [L('Subs', '대체'), g.sub.length], [L('Top power', '최고 전투력'), ps.length ? fmtP(ps[0].p) : '—']]
       .map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
-    $('#legLeaders').textContent = LG.leaders.join(', ');
-    $('#legSubs').textContent = LG.sub.map(n => n + (MEM.get(n) ? ' ' + fmtP(MEM.get(n).p) : '')).join(', ');
+    $('#legLeaders').textContent = g.leaders.join(', ');
+    $('#legSubs').textContent = g.sub.map(n => n + (MEM.get(n) ? ' ' + fmtP(MEM.get(n).p) : '')).join(', ');
     $('#lanes').innerHTML = LANES.map(k => {
-      const ms = players.filter(m => lanes[m.n] === k), sum = ms.reduce((s, m) => s + m.p, 0);
+      const ms = ps.filter(m => lanes[m.n] === k), sum = ms.reduce((s, m) => s + m.p, 0);
       return `<div class="card lane"><h3>${laneName(k)} <small>${ms.length}${L('', '명')} · ${fmtP(sum)}</small></h3><ul>${ms.map(m =>
-        `<li class="${roleOf(m) === 'w' ? 'w' : ''}"><span>${roleOf(m) === 'w' ? '★ ' : ''}${esc(m.n)}${LG.leaders.includes(m.n) ? ` <span class="tag">${L('CMD', '군단장')}</span>` : ''}</span><span class="p">${fmtP(m.p)}</span>
+        `<li class="${ld.has(m.n) ? 'w' : ''}"><span>${ld.has(m.n) ? '★ ' : ''}${esc(m.n)}${g.leaders.includes(m.n) ? ` <span class="tag">${L('CMD', '군단장')}</span>` : ''}</span><span class="p">${fmtP(m.p)}</span>
         <select data-n="${esc(m.n)}" aria-label="lane">${LANES.map(x => `<option value="${x}"${x === k ? ' selected' : ''}>${laneName(x)}</option>`).join('')}</select></li>`).join('')}</ul></div>`;
     }).join('');
-    $('#lanes').querySelectorAll('select').forEach(s => s.onchange = () => { const n = players.find(m => esc(m.n) === s.dataset.n).n; lanes[n] = s.value; const saved = LS.get('tri_lanes1', {}); saved[n] = s.value; LS.set('tri_lanes1', saved); renderLegion(); });
-    const caps = players.filter(m => roleOf(m) !== 'f').slice(0, 10);
-    $('#captains').innerHTML = caps.map((m, i) => `<span class="chip"><b>${i + 1}</b> ${esc(m.n)}</span>`).join('');
+    $('#lanes').querySelectorAll('select').forEach(s => s.onchange = () => { const n = ps.find(m => esc(m.n) === s.dataset.n).n; const saved = LS.get(laneKey(), {}); saved[n] = s.value; LS.set(laneKey(), saved); renderLegion(); });
+    $('#captains').innerHTML = ps.slice(0, 10).map((m, i) => `<span class="chip"><b>${i + 1}</b> ${esc(m.n)}</span>`).join('');
   }
   function lineupText() {
-    const out = [L('[Tri-Alliance · Legion 1] ', '[3대 연맹전 · 군단 1] ') + players.length + L(' players', '명')];
-    for (const k of LANES) out.push(laneName(k) + ': ' + players.filter(m => lanes[m.n] === k).map(m => (roleOf(m) === 'w' ? '★' : '') + m.n).join(', '));
-    out.push(L('Subs: ', '대체: ') + LG.sub.join(', '));
-    out.push(L('Captains: ', '캡틴: ') + players.filter(m => roleOf(m) !== 'f').slice(0, 8).map(m => m.n).join(' > '));
-    out.push(L('★ = whale — follow your lane\'s whale. F2P: marches 1–2, keep 3 in reserve!', '★ = 고투력 — 같은 레인 고투력을 따라가기. 무·소과금은 1·2부대만, 3부대 대기!'));
+    const g = LG(), ps = players(), ld = leads(), lanes = lanesNow();
+    const out = [L(`[Tri-Alliance · Legion ${leg}] `, `[3대 연맹전 · 군단 ${leg}] `) + ps.length + L(' players', '명') + ' · ' + L('CMD ', '군단장 ') + g.leaders.join(', ')];
+    for (const k of LANES) out.push(laneName(k) + ': ' + ps.filter(m => lanes[m.n] === k).map(m => (ld.has(m.n) ? '★' : '') + m.n).join(', '));
+    out.push(L('Subs: ', '대체: ') + g.sub.join(', '));
+    out.push(L('Captains: ', '캡틴: ') + ps.slice(0, 8).map(m => m.n).join(' > '));
+    out.push(L('★ = lane lead — follow your lane\'s ★. Low power: marches 1–2, keep 3 in reserve!', '★ = 레인 리더 — 같은 레인 ★를 따라가기. 전투력 낮은 분은 1·2부대만, 3부대 대기!'));
     return out.join('\n');
   }
   $('#copyLineup').onclick = () => copy(lineupText(), L('Line-up copied', '편성표를 복사했습니다'));
-  $('#resetLanes').onclick = () => { LS.set('tri_lanes1', {}); lanes = autoLanes(); renderLegion(); toast(L('Lanes auto-balanced', '레인을 다시 자동 배치했습니다')); };
+  $('#resetLanes').onclick = () => { LS.set(laneKey(), {}); renderLegion(); toast(L('Lanes auto-balanced', '레인을 다시 자동 배치했습니다')); };
+  document.querySelectorAll('[data-leg]').forEach(b => b.onclick = () => { leg = +b.dataset.leg; LS.set('tri_leg', leg); const u = new URL(location.href); u.searchParams.set('leg', leg); history.replaceState(null, '', u); renderLegion(); });
 
   // ───── 점수 ─────
   const EX = { score: [0, 0, 0], rate: [0, 0, 0], holder: -1 };
