@@ -11,7 +11,7 @@
 <meta property="og:description" content="Phase clock, Legion 1 & 2 lanes, score projection · 3대 연맹전 지휘 운영판">
 <style>
   /* /tri — 3대 연맹전(Tri-Alliance Clash) 전체 지휘자 운영판. 탭 4개(지금 · 군단 1 · 점수 · 가이드), 기본 English(?lang=ko, localStorage tri_lang).
-     내용 출처: 유게플TV y0LiXKwlYC0 · WOSKing 2C2x4dbCy6E · Strat Game Sloth rDhoS5HQEEs. 명단은 members.js(게임 화면에서 읽음). */
+     내용 출처: 유게플TV y0LiXKwlYC0 · WOSKing 2C2x4dbCy6E · Strat Game Sloth rDhoS5HQEEs. 명단은 공통 /members.js(게임 화면에서 읽음), 군단 편성은 tri/members.js. */
   :root { --bg: #e9ece6; --panel: #f6f7f3; --panel2: #eef1ea; --ink: #1b231e; --muted: #5a665e; --line: #cdd5ca; --accent: #94600f; --accent-soft: #f1e4cb;
     --ours: #2f5f9e; --ours-soft: #dde7f5; --good: #2e7a4a; --good-soft: #dcefe2; --bad: #b23a3a;
     --p-prep: #8a8f86; --p-seize: #4f8a5b; --p-garrison: #3d6fa8; --p-temple: #a36a1f; color-scheme: light; }
@@ -301,6 +301,7 @@
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="/members.js"></script>
 <script src="/tri/members.js"></script>
 <script>
 (() => {
@@ -432,7 +433,7 @@
   if (live) { const d = new Date(live); $('#startTime').value = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 
   // ───── 군단 (1 · 2) ─────
-  const MEM = new Map((window.TRI_MEMBERS || []).map(([n, r, p]) => [n, { n, r, p }]));
+  const MEM = new Map((window.KS_MEMBERS || []).map(([n, r, p]) => [n, { n, r, p }]));
   const LEGS = { 1: window.TRI_LEGION1, 2: window.TRI_LEGION2 };
   let leg = ['1', '2'].includes(qs.get('leg')) ? +qs.get('leg') : LS.get('tri_leg', 1);
   if (!LEGS[leg]) leg = 1;
@@ -457,7 +458,7 @@
   function renderLegion() {
     const g = LG(), ps = players(), ld = leads(), lanes = lanesNow();
     document.querySelectorAll('[data-leg]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.leg === leg)));
-    $('#legAt').textContent = window.TRI_MEMBERS_AT ? '· ' + window.TRI_MEMBERS_AT : '';
+    $('#legAt').textContent = window.KS_MEMBERS_AT ? '· ' + window.KS_MEMBERS_AT : '';
     $('#legStats').innerHTML = [[L('Playing', '참전'), ps.length], [L('Subs', '대체'), g.sub.length], [L('Top power', '최고 전투력'), ps.length ? fmtP(ps[0].p) : '—']]
       .map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
     $('#legLeaders').textContent = g.leaders.join(', ');

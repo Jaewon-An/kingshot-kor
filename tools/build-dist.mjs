@@ -18,7 +18,8 @@ const DIST = path.join(ROOT, 'dist');
 // tri/ = /tri/ (the old /3대연맹전 address redirects here), the Tri-Alliance Clash command board (KO/EN, phase clock, score projection, roster from members.js)
 // banner/ = /banner/v1/ (KOR banner + territory map), /banner/v2/ (banner re-layout plan) and /banner/v3/ (outpost connection route, own v3.js); shared banner/banner.js (uses mapdata.js, v2/core.js, v2/plan.js, v2/guide.css)
 // spot/ = /spot (자리배치도, seats only; same scripts as /v2, layout /api/spot/layout = layouts/spot.json), /spot/admin = the v2 editor on the spot layout
-const PUBLIC = ['v1', 'v2', 'spot', 'sgd', 'sword', 'castle', 'banner', 'war', 'tri', 'app.js', 'flags.js', 'style.css', 'mapdata.js', '_worker.js', 'layouts', '404.html'];
+// members.js = /members.js, the KOR member roster shared by the pages (window.KS_MEMBERS, read from the game's alliance member screen)
+const PUBLIC = ['v1', 'v2', 'spot', 'sgd', 'sword', 'castle', 'banner', 'war', 'tri', 'app.js', 'flags.js', 'style.css', 'mapdata.js', 'members.js', '_worker.js', 'layouts', '404.html'];
 
 await rm(DIST, { recursive: true, force: true });
 await mkdir(DIST);
