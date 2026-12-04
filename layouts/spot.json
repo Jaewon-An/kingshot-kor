@@ -175,8 +175,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 480,
-  "ty": 674,
+  "tx": 479,
+  "ty": 672,
   "nickname": "ZERO"
  },
  {
@@ -1985,16 +1985,6 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 479,
-  "ty": 672,
-  "nickname": "King Paulski"
- },
- {
-  "name": "Player",
-  "w": 2,
-  "h": 2,
-  "type": "one-tone",
-  "color": "#EFFFF3",
   "tx": 481,
   "ty": 676,
   "nickname": "Khan"
@@ -2088,5 +2078,15 @@
   "tx": 469,
   "ty": 676,
   "nickname": "쿵!쾅!"
+ },
+ {
+  "name": "Player",
+  "w": 2,
+  "h": 2,
+  "type": "one-tone",
+  "color": "#EFFFF3",
+  "tx": 481,
+  "ty": 674,
+  "nickname": "샹크스"
  }
 ]
