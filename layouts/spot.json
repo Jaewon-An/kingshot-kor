@@ -85,28 +85,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 475,
-  "ty": 686,
-  "nickname": "SuperMario"
- },
- {
-  "name": "Player",
-  "w": 2,
-  "h": 2,
-  "type": "one-tone",
-  "color": "#EFFFF3",
-  "tx": 479,
-  "ty": 684,
-  "nickname": "빈자리 7"
- },
- {
-  "name": "Player",
-  "w": 2,
-  "h": 2,
-  "type": "one-tone",
-  "color": "#EFFFF3",
-  "tx": 475,
-  "ty": 684,
+  "tx": 469,
+  "ty": 668,
   "nickname": "kkang"
  },
  {
@@ -125,8 +105,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 479,
-  "ty": 670,
+  "tx": 485,
+  "ty": 671,
   "nickname": "SparkDon"
  },
  {
@@ -165,8 +145,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 473,
-  "ty": 672,
+  "tx": 472,
+  "ty": 670,
   "nickname": "깡이야"
  },
  {
@@ -195,8 +175,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 479,
-  "ty": 672,
+  "tx": 480,
+  "ty": 674,
   "nickname": "ZERO"
  },
  {
@@ -265,18 +245,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 481,
+  "tx": 471,
   "ty": 674,
-  "nickname": "샹크스"
- },
- {
-  "name": "Player",
-  "w": 2,
-  "h": 2,
-  "type": "one-tone",
-  "color": "#EFFFF3",
-  "tx": 481,
-  "ty": 676,
   "nickname": "BIBi"
  },
  {
@@ -315,8 +285,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 483,
-  "ty": 680,
+  "tx": 475,
+  "ty": 684,
   "nickname": "kklazee"
  },
  {
@@ -325,8 +295,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 480,
-  "ty": 687,
+  "tx": 477,
+  "ty": 682,
   "nickname": "ky590111"
  },
  {
@@ -345,8 +315,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 473,
-  "ty": 676,
+  "tx": 481,
+  "ty": 682,
   "nickname": "지냐엘"
  },
  {
@@ -416,7 +386,7 @@
   "type": "one-tone",
   "color": "#EFFFF3",
   "tx": 479,
-  "ty": 679,
+  "ty": 678,
   "nickname": "CIAO"
  },
  {
@@ -426,7 +396,7 @@
   "type": "one-tone",
   "color": "#EFFFF3",
   "tx": 479,
-  "ty": 681,
+  "ty": 680,
   "nickname": "예서네"
  },
  {
@@ -455,8 +425,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 471,
-  "ty": 674,
+  "tx": 475,
+  "ty": 692,
   "nickname": "Sasuke"
  },
  {
@@ -485,16 +455,6 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 475,
-  "ty": 668,
-  "nickname": "Sweetvine"
- },
- {
-  "name": "Player",
-  "w": 2,
-  "h": 2,
-  "type": "one-tone",
-  "color": "#EFFFF3",
   "tx": 481,
   "ty": 668,
   "nickname": "END"
@@ -505,18 +465,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 485,
+  "tx": 469,
   "ty": 674,
-  "nickname": "빈자리 1"
- },
- {
-  "name": "Player",
-  "w": 2,
-  "h": 2,
-  "type": "one-tone",
-  "color": "#EFFFF3",
-  "tx": 477,
-  "ty": 682,
   "nickname": "도토리"
  },
  {
@@ -525,8 +475,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 472,
-  "ty": 670,
+  "tx": 473,
+  "ty": 672,
   "nickname": "敦寧殿下"
  },
  {
@@ -535,19 +485,9 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 473,
-  "ty": 668,
+  "tx": 471,
+  "ty": 679,
   "nickname": "Vyra"
- },
- {
-  "name": "Player",
-  "w": 2,
-  "h": 2,
-  "type": "one-tone",
-  "color": "#EFFFF3",
-  "tx": 485,
-  "ty": 672,
-  "nickname": "빈자리 2"
  },
  {
   "name": "Player",
@@ -565,8 +505,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 485,
-  "ty": 678,
+  "tx": 482,
+  "ty": 687,
   "nickname": "Santi47"
  },
  {
@@ -575,8 +515,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 481,
-  "ty": 682,
+  "tx": 479,
+  "ty": 689,
   "nickname": "Sayden Ironside"
  },
  {
@@ -585,18 +525,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 471,
-  "ty": 680,
-  "nickname": "빈자리 3"
- },
- {
-  "name": "Player",
-  "w": 2,
-  "h": 2,
-  "type": "one-tone",
-  "color": "#EFFFF3",
-  "tx": 472,
-  "ty": 682,
+  "tx": 475,
+  "ty": 668,
   "nickname": "ishwor2"
  },
  {
@@ -605,8 +535,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 485,
-  "ty": 670,
+  "tx": 475,
+  "ty": 666,
   "nickname": "Rudy"
  },
  {
@@ -625,8 +555,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 483,
-  "ty": 682,
+  "tx": 477,
+  "ty": 684,
   "nickname": "몰라알고싶지않아"
  },
  {
@@ -635,8 +565,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 485,
-  "ty": 680,
+  "tx": 479,
+  "ty": 684,
   "nickname": "Ssaul2Aby"
  },
  {
@@ -656,37 +586,7 @@
   "type": "one-tone",
   "color": "#EFFFF3",
   "tx": 485,
-  "ty": 682,
-  "nickname": "TxkTx"
- },
- {
-  "name": "Player",
-  "w": 2,
-  "h": 2,
-  "type": "one-tone",
-  "color": "#EFFFF3",
-  "tx": 477,
-  "ty": 684,
-  "nickname": "빈자리 6"
- },
- {
-  "name": "Player",
-  "w": 2,
-  "h": 2,
-  "type": "one-tone",
-  "color": "#EFFFF3",
-  "tx": 479,
-  "ty": 690,
-  "nickname": "xOreo"
- },
- {
-  "name": "Player",
-  "w": 2,
-  "h": 2,
-  "type": "one-tone",
-  "color": "#EFFFF3",
-  "tx": 481,
-  "ty": 684,
+  "ty": 691,
   "nickname": "sj0525"
  },
  {
@@ -695,8 +595,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 473,
-  "ty": 688,
+  "tx": 483,
+  "ty": 680,
   "nickname": "삼성라이온즈"
  },
  {
@@ -715,16 +615,6 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 482,
-  "ty": 687,
-  "nickname": "邊緣人"
- },
- {
-  "name": "Player",
-  "w": 2,
-  "h": 2,
-  "type": "one-tone",
-  "color": "#EFFFF3",
   "tx": 473,
   "ty": 690,
   "nickname": "하늘깨기"
@@ -735,39 +625,9 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 479,
-  "ty": 692,
-  "nickname": "빈자리 9"
- },
- {
-  "name": "Player",
-  "w": 2,
-  "h": 2,
-  "type": "one-tone",
-  "color": "#EFFFF3",
   "tx": 483,
   "ty": 689,
   "nickname": "tang tang"
- },
- {
-  "name": "Player",
-  "w": 2,
-  "h": 2,
-  "type": "one-tone",
-  "color": "#EFFFF3",
-  "tx": 475,
-  "ty": 692,
-  "nickname": "Dunkin Donuts"
- },
- {
-  "name": "Player",
-  "w": 2,
-  "h": 2,
-  "type": "one-tone",
-  "color": "#EFFFF3",
-  "tx": 483,
-  "ty": 684,
-  "nickname": "빈자리 10"
  },
  {
   "name": "Player",
@@ -795,16 +655,6 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 483,
-  "ty": 692,
-  "nickname": "빈자리 13"
- },
- {
-  "name": "Player",
-  "w": 2,
-  "h": 2,
-  "type": "one-tone",
-  "color": "#EFFFF3",
   "tx": 477,
   "ty": 666,
   "nickname": "빈자리 14"
@@ -815,39 +665,9 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 469,
-  "ty": 674,
-  "nickname": "빈자리 15"
- },
- {
-  "name": "Player",
-  "w": 2,
-  "h": 2,
-  "type": "one-tone",
-  "color": "#EFFFF3",
   "tx": 479,
   "ty": 666,
   "nickname": "빈자리 16"
- },
- {
-  "name": "Player",
-  "w": 2,
-  "h": 2,
-  "type": "one-tone",
-  "color": "#EFFFF3",
-  "tx": 469,
-  "ty": 676,
-  "nickname": "쿵&쿵"
- },
- {
-  "name": "Player",
-  "w": 2,
-  "h": 2,
-  "type": "one-tone",
-  "color": "#EFFFF3",
-  "tx": 475,
-  "ty": 666,
-  "nickname": "빈자리 17"
  },
  {
   "name": "Player",
@@ -875,8 +695,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 469,
-  "ty": 678,
+  "tx": 473,
+  "ty": 682,
   "nickname": "Privateer"
  },
  {
@@ -995,19 +815,9 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 484,
-  "ty": 687,
-  "nickname": "Ruben"
- },
- {
-  "name": "Player",
-  "w": 2,
-  "h": 2,
-  "type": "one-tone",
-  "color": "#EFFFF3",
   "tx": 485,
   "ty": 684,
-  "nickname": "Heevie"
+  "nickname": "Ruben"
  },
  {
   "name": "깃발 1",
@@ -2135,9 +1945,9 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 473,
-  "ty": 666,
-  "nickname": "max 0605"
+  "tx": 491,
+  "ty": 683,
+  "nickname": "juanncuokkkk"
  },
  {
   "name": "Player",
@@ -2145,8 +1955,138 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 491,
-  "ty": 683,
-  "nickname": "juanncuokkkk"
+  "tx": 470,
+  "ty": 670,
+  "nickname": "1818218"
+ },
+ {
+  "name": "Player",
+  "w": 2,
+  "h": 2,
+  "type": "one-tone",
+  "color": "#EFFFF3",
+  "tx": 473,
+  "ty": 668,
+  "nickname": "TOM"
+ },
+ {
+  "name": "Player",
+  "w": 2,
+  "h": 2,
+  "type": "one-tone",
+  "color": "#EFFFF3",
+  "tx": 473,
+  "ty": 676,
+  "nickname": "JiNa_L"
+ },
+ {
+  "name": "Player",
+  "w": 2,
+  "h": 2,
+  "type": "one-tone",
+  "color": "#EFFFF3",
+  "tx": 479,
+  "ty": 672,
+  "nickname": "King Paulski"
+ },
+ {
+  "name": "Player",
+  "w": 2,
+  "h": 2,
+  "type": "one-tone",
+  "color": "#EFFFF3",
+  "tx": 481,
+  "ty": 676,
+  "nickname": "Khan"
+ },
+ {
+  "name": "Player",
+  "w": 2,
+  "h": 2,
+  "type": "one-tone",
+  "color": "#EFFFF3",
+  "tx": 482,
+  "ty": 685,
+  "nickname": "oldfuture"
+ },
+ {
+  "name": "Player",
+  "w": 2,
+  "h": 2,
+  "type": "one-tone",
+  "color": "#EFFFF3",
+  "tx": 485,
+  "ty": 682,
+  "nickname": "Aqel"
+ },
+ {
+  "name": "Player",
+  "w": 2,
+  "h": 2,
+  "type": "one-tone",
+  "color": "#EFFFF3",
+  "tx": 473,
+  "ty": 666,
+  "nickname": "max0605"
+ },
+ {
+  "name": "Player",
+  "w": 2,
+  "h": 2,
+  "type": "one-tone",
+  "color": "#EFFFF3",
+  "tx": 485,
+  "ty": 674,
+  "nickname": "Latte"
+ },
+ {
+  "name": "Player",
+  "w": 2,
+  "h": 2,
+  "type": "one-tone",
+  "color": "#EFFFF3",
+  "tx": 480,
+  "ty": 687,
+  "nickname": "Abd"
+ },
+ {
+  "name": "Player",
+  "w": 2,
+  "h": 2,
+  "type": "one-tone",
+  "color": "#EFFFF3",
+  "tx": 475,
+  "ty": 686,
+  "nickname": "OBey"
+ },
+ {
+  "name": "Player",
+  "w": 2,
+  "h": 2,
+  "type": "one-tone",
+  "color": "#EFFFF3",
+  "tx": 479,
+  "ty": 691,
+  "nickname": "Little OBey"
+ },
+ {
+  "name": "Player",
+  "w": 2,
+  "h": 2,
+  "type": "one-tone",
+  "color": "#EFFFF3",
+  "tx": 483,
+  "ty": 692,
+  "nickname": "Matraman"
+ },
+ {
+  "name": "Player",
+  "w": 2,
+  "h": 2,
+  "type": "one-tone",
+  "color": "#EFFFF3",
+  "tx": 469,
+  "ty": 676,
+  "nickname": "쿵!쾅!"
  }
 ]
