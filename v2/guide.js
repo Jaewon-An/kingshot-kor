@@ -51,9 +51,14 @@
   let unplaced = [];   // 기존 배치도(v1)에는 있는데 신규 배치에 자리가 없는 연맹원
   let exNames = [], excluded = [];   // 배치 제외 인원 (layouts/v2-excluded.json) · 그중 신규 배치에 없는 사람
   let alias = new Map();   // 기존 배치도 닉네임 → 신규 배치 닉네임 (layouts/v2-aliases.json)
+  // /spot 관리자 편집: edit.list = 편집 중인 배치(있으면 서버 대신 이것으로 다시 계산), 처음 한 번 받은 보조 데이터는 그대로 씀
+  const edit = { on: false, list: null, stamp: null, sel: null, undo: [], dirty: false, keep: null };
+  let loadedOnce = false, oldCache = null, mapCache = null;
   async function load() {
     let cur, old = null, map;
-    try { cur = await getJSON(`/api/${VER}/layout`, `/layouts/${VER}.json`); } catch (_) { fail('신규 배치도를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.'); return; }
+    if (edit.list) cur = { list: edit.list, stamp: edit.stamp };
+    else try { cur = await getJSON(`/api/${VER}/layout`, `/layouts/${VER}.json`); } catch (_) { fail('신규 배치도를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.'); return; }
+    if (loadedOnce) { old = oldCache; map = mapCache; return build(cur, old, map); }
     if (!SHARE) try { old = await getJSON('/api/layout', '/layouts/current.json'); } catch (_) { /* 이전 자리 없이 표시 */ }
     if (!SHARE) try {
       const r = await fetch('/layouts/flags.json', { cache: 'no-cache' });
@@ -68,6 +73,10 @@
       if (r.ok) alias = new Map(Object.entries((await r.json()).names || {}).map(([a, b]) => [norm(a), b]));
     } catch (_) { /* 이름 대응 없이 표시 */ }
     try { map = await KP.loadMap(); } catch (_) { fail('지도 데이터를 풀지 못했습니다. 최신 Chrome·Edge·Safari·Firefox에서 열어 주세요.'); return; }
+    loadedOnce = true; oldCache = old; mapCache = map;
+    return build(cur, old, map);
+  }
+  function build(cur, old, map) {
     curList = cur.list;
     const V = KP.readLayout(cur.list);
     if (!V.t1 || !V.t2) { fail('신규 배치도에 곰덫 2개(사냥 함정 1·2)가 없습니다.'); return; }
@@ -101,10 +110,10 @@
       return {
         n: m.n, x: m.x, y: m.y, g, ref, l, d2: KP.dist(m, T2), d1: KP.dist(m, T1), id: 'm' + i, kind: 'city',
         old: o ? { x: o.x, y: o.y, l: KP.lineOf(o, ot) } : null, same: !!o && m.x - rt.x === o.x - ot.x && m.y - rt.y === o.y - ot.y,
-        named: !SHARE,
+        named: !SHARE, o: m.o,
       };
     });
-    spare = V.spare.map((s, i) => ({ x: s.x, y: s.y, l: KP.lineOf(s, T2), n: s.n && s.n !== 'Player' ? s.n : `빈자리 ${i + 1}`, id: 's' + i, kind: 'spare' }));
+    spare = V.spare.map((s, i) => ({ x: s.x, y: s.y, l: KP.lineOf(s, T2), n: s.n && s.n !== 'Player' ? s.n : `빈자리 ${i + 1}`, id: 's' + i, kind: 'spare', o: s.o }));
     res = V.res.map((r, i) => ({ x: r.x, y: r.y, n: r.n, id: 'r' + i, kind: 'res', seat: V.fixed.includes(r) }));
     fixed = res.filter(r => r.seat);   // 자리 번호를 차지하는 연맹 건물 (개척자)
     banners = V.banners.map((b, i) => ({ x: b.x, y: b.y, n: `깃발 ${i + 1}번`, id: 'b' + i, kind: 'banner' }));
@@ -147,6 +156,7 @@
 
   let groups = [], byId = new Map();
   function start() {
+    objAt.clear(); realAt.clear(); groups = [];
     put({ ...HQ, n: '본부', kind: 'hq' }, 3); put({ ...T2, n: '곰덫2 (사냥 함정 2)', kind: 'trap' }, 3); put({ ...T1, n: '곰덫1 (사냥 함정 1)', kind: 'trap' }, 3);
     banners.forEach(b => put(b, 1)); members.forEach(m => put(m, 2)); spare.forEach(s => put(s, 2)); res.forEach(r => put(r, 2));
 
@@ -248,7 +258,9 @@
       $('takelegend').hidden = !toTake.size;
     }
 
-    readColors(); home();
+    readColors();
+    if (edit.keep) { Object.assign(view, edit.keep); edit.keep = null; afterEdit(); return; }   // 편집 뒤 다시 계산: 보던 화면 그대로
+    home();
     // ?q=닉네임 으로 열면 바로 그 자리
     const q0 = new URLSearchParams(location.search).get('q');
     if (q0 && $('q')) { $('q').value = q0; search(true); }
@@ -486,7 +498,8 @@
         const o = hover(e.offsetX, e.offsetY);
         // 손가락으로 누르면 말풍선이 손에 가리므로 지도 아래 안내 줄로만 보여 줌
         if (e.pointerType !== 'mouse') tip.hidden = true;
-        if (isSeat(o)) select(o, false);
+        if (edit.on) { if (tokenOk(token)) editTap(e.offsetX, e.offsetY, o); else say('관리자 로그인 후 편집할 수 있습니다', true); }
+        else if (isSeat(o)) select(o, false);
         else if (SHARE) { const w = toWorld(e.offsetX, e.offsetY); markAt(Math.floor(w.x), Math.floor(w.y), o); }
       }
     }
@@ -590,6 +603,105 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => { $('copy').textContent = '복사했습니다'; setTimeout(() => { $('copy').textContent = '연맹 채팅용 텍스트 복사'; }, 1800); }, fallback);
     else fallback();
   });
+
+  // ---------- /spot 관리자 편집: 자리 옮기기·맞바꾸기 → 저장(게시) ----------
+  // 도시·빈자리를 누르고 → 다른 자리를 누르면 이름 맞바꾸기, 빈 땅을 누르면 그 칸(누른 칸 = 도시의 X·Y 최소 칸)으로 옮기기
+  const TOKEN_KEY = 'ks-admin-token';   // /v1·/v2·/spot 관리자 편집기(app.js)와 같은 로그인
+  const tokenOk = t => !!t && Number(String(t).split('.')[0]) > Date.now();
+  let token = null;
+  try { token = sessionStorage.getItem(TOKEN_KEY); } catch (_) { /* 메모리에만 */ }
+  const say = (t, bad) => { const n = $('edstat'); if (n) { n.textContent = t; n.classList.toggle('bad', !!bad); } };
+  const seatOf = raw => members.concat(spare).find(m => m.o === raw);
+  function afterEdit() {
+    const m = edit.sel && seatOf(edit.sel);
+    view.pick = m || null;
+    if (m) select(m, false); else { $('card').hidden = true; draw(); }
+    $('edundo').disabled = !edit.undo.length; $('edsave').disabled = !edit.dirty;
+  }
+  function change(fn, msg) {
+    edit.undo.push(JSON.stringify(curList));
+    if (edit.undo.length > 50) edit.undo.shift();
+    edit.list = curList; fn(); edit.dirty = true;
+    edit.keep = { cx: view.cx, cy: view.cy, s: view.s };
+    build({ list: edit.list, stamp: edit.stamp }, oldCache, mapCache);
+    say(msg + ' — 저장을 눌러야 모두에게 반영됩니다');
+  }
+  function editTap(sx, sy, o) {
+    const w = toWorld(sx, sy), x = Math.floor(w.x), y = Math.floor(w.y);
+    const seat = o && (o.kind === 'city' || o.kind === 'spare') ? o : null;
+    if (!edit.sel) {
+      if (!seat) { say('옮길 도시나 빈자리를 먼저 누르세요'); return; }
+      edit.sel = seat.o; select(seat, false);
+      say(`${seat.kind === 'spare' ? '빈자리 ' + seat.no : seat.n} 선택 — 바꿀 자리나 옮길 빈 땅을 누르세요 (같은 자리를 다시 누르면 취소)`);
+      return;
+    }
+    const a = seatOf(edit.sel);
+    if (seat && seat.o === edit.sel) { edit.sel = null; view.pick = null; $('card').hidden = true; draw(); say('선택을 취소했습니다'); return; }
+    if (seat) {
+      if (a.kind === 'spare' && seat.kind === 'spare') { edit.sel = seat.o; select(seat, false); say(`빈자리 ${seat.no} 선택`); return; }
+      const na = a.o.nickname, nb = seat.o.nickname;
+      change(() => { a.o.nickname = nb; seat.o.nickname = na; edit.sel = seat.o; },
+        `${a.kind === 'spare' ? '빈자리' : na} ↔ ${seat.kind === 'spare' ? '빈자리' : nb} 맞바꿈 (${xy(a)} · ${xy(seat)})`);
+      return;
+    }
+    // 빈 땅으로 옮기기: 2×2가 모두 땅이고 다른 기물(자기 자신 빼고)·다른 연맹 영토가 없어야 함
+    for (let yy = y; yy < y + 2; yy++) for (let xx = x; xx < x + 2; xx++) {
+      const h = objAt.get(yy * G + xx);
+      if (h && h.o !== a) { say(`X:${x} Y:${y}에는 놓을 수 없습니다 — ${h.o.kind === 'banner' ? '깃발' : h.o.n || '다른 기물'}과 겹침`, true); return; }
+      const k = kindAt(xx, yy);
+      if (k) { say(`X:${x} Y:${y}에는 놓을 수 없습니다 — ${['', '산', '호수', '자원지', '구조물'][k]}`, true); return; }
+      if (inForeign(xx, yy)) { say(`X:${x} Y:${y}에는 놓을 수 없습니다 — 다른 연맹 영토`, true); return; }
+    }
+    const from = xy(a);
+    change(() => { a.o.tx = G - y - 2; a.o.ty = G - x - 2; }, `${a.kind === 'spare' ? '빈자리' : a.n} ${from} → X:${x} Y:${y}`);
+  }
+  async function login() {
+    const id = $('edid').value.trim(), pw = $('edpw').value;
+    say('확인 중…');
+    try {
+      const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, pw }) });
+      const res = await r.json().catch(() => ({}));
+      if (!r.ok || !res.token) { say(res.error || `로그인 실패 (${r.status})`, true); return false; }
+      token = res.token; try { sessionStorage.setItem(TOKEN_KEY, token); } catch (_) { /* 메모리에만 */ }
+      $('edpw').value = ''; return true;
+    } catch (_) { say('서버에 연결하지 못했습니다', true); return false; }
+  }
+  function setEdit(on) {
+    edit.on = on; $('edit').setAttribute('aria-pressed', String(on)); document.body.classList.toggle('editing', on);
+    $('editbar').hidden = !on;
+    $('edlogin').hidden = !on || tokenOk(token); $('edtools').hidden = !on || !tokenOk(token);
+    if (on && tokenOk(token)) say('도시나 빈자리를 누르세요. 다른 자리를 누르면 맞바꾸고, 빈 땅을 누르면 그 칸으로 옮깁니다.');
+    else if (on) say('관리자 로그인 후 편집할 수 있습니다');
+    if (!on) { edit.sel = null; view.pick = null; draw(); }
+    if (on) { $('edundo').disabled = !edit.undo.length; $('edsave').disabled = !edit.dirty; }
+  }
+  if ($('edit')) {
+    $('edit').addEventListener('click', () => setEdit(!edit.on));
+    $('edlogin').addEventListener('submit', async e => { e.preventDefault(); if (await login()) setEdit(true); });
+    $('edundo').addEventListener('click', () => {
+      if (!edit.undo.length) return;
+      edit.list = JSON.parse(edit.undo.pop()); edit.dirty = !!edit.undo.length; edit.sel = null;
+      edit.keep = { cx: view.cx, cy: view.cy, s: view.s };
+      build({ list: edit.list, stamp: edit.stamp }, oldCache, mapCache); say('한 단계 되돌렸습니다');
+    });
+    $('edsave').addEventListener('click', async () => {
+      if (!edit.dirty) return;
+      if (!tokenOk(token)) { say('로그인이 만료되었습니다 — 다시 로그인하세요', true); $('edlogin').hidden = false; $('edtools').hidden = true; return; }
+      if (!confirm('바꾼 배치를 저장할까요? 모든 사람의 화면에 바로 반영됩니다.')) return;
+      say('저장 중…');
+      try {
+        const r = await fetch(`/api/${VER}/layout`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(curList) });
+        const res = await r.json().catch(() => ({}));
+        if (r.status === 401) { token = null; try { sessionStorage.removeItem(TOKEN_KEY); } catch (_) { /* 무시 */ } say('로그인이 만료되었습니다 — 다시 로그인한 뒤 저장하세요', true); $('edlogin').hidden = false; $('edtools').hidden = true; return; }
+        if (!r.ok) { say(res.error || `저장 실패 (${r.status})`, true); return; }
+        edit.dirty = false; edit.undo = []; edit.stamp = res.updated_at || new Date().toISOString();
+        if ($('stamp')) $('stamp').textContent = `마지막 게시 ${new Date(edit.stamp).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })}`;
+        $('edundo').disabled = true; $('edsave').disabled = true; say('저장했습니다 — 모두에게 반영됨');
+      } catch (_) { say('서버에 연결하지 못했습니다 — 저장되지 않았습니다', true); }
+    });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && edit.on && edit.sel) { edit.sel = null; view.pick = null; $('card').hidden = true; draw(); say('선택을 취소했습니다'); } });
+    addEventListener('beforeunload', e => { if (edit.dirty) { e.preventDefault(); e.returnValue = ''; } });
+  }
 
   const themeChanged = () => { readColors(); terrImg = null; draw(); };
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeChanged);

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- /spot (자리배치도): /v2와 같은 페이지(v2/*.js·css 공유)에서 자리 배치만 보임(미배치·제외 인원, 깃발 순서·현황, 채팅 복사는 숨김). 배치는 /api/spot/layout (layouts/spot.json, 2026-12-05 v2 게시본에서 복사) -->
+<!-- /spot (자리배치도): '관리자 편집' = 로그인 후 지도에서 자리 맞바꾸기·옮기기 → 저장(PUT /api/spot/layout, v2/guide.js). /v2와 같은 페이지(v2/*.js·css 공유)에서 자리 배치만 보임(미배치·제외 인원, 깃발 순서·현황, 채팅 복사는 숨김). 배치는 /api/spot/layout (layouts/spot.json, 2026-12-05 v2 게시본에서 복사) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -11,7 +11,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/v2/guide.css">
-<style>/* 자리 배치만: guide.js가 여는 칸도 숨김 */ #unplaced, #excluded, #order, #real, #bn, details:has(> #bn), #copy, #copytext, #todolegend, #takelegend { display: none !important; }</style>
+<style>/* 자리 배치만: guide.js가 여는 칸도 숨김 */ #unplaced, #excluded, #order, #real, #bn, details:has(> #bn), #copy, #copytext, #todolegend, #takelegend { display: none !important; }
+  .mapbar .edbtn { margin-left: auto; }
+  .editbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; padding: 8px 10px; border: 1px solid var(--accent); border-radius: 6px; background: var(--panel); }
+  .editbar form, .editbar #edtools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .editbar form[hidden], .editbar #edtools[hidden] { display: none; }
+  .editbar input { font: inherit; font-size: .85rem; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--ink); width: 9.5em; }
+  .editbar .btn:disabled { opacity: .45; cursor: default; }
+  .edstat { margin: 0; font-size: .85rem; line-height: 1.35; flex: 1 1 100%; height: 2.7em; overflow: hidden; }   /* 높이 고정: 안내 글 길이로 지도가 밀리지 않게 */
+  .edstat.bad { color: var(--bad, #c0392b); font-weight: 600; }
+  body.editing #cv { cursor: crosshair; }</style>
 </head>
 <body>
 <div class="page">
@@ -66,6 +75,19 @@
         <button class="btn" id="rot" type="button" aria-pressed="true">게임 시점</button>
         <button class="btn" id="lbl" type="button" aria-pressed="true">이름·번호</button>
         <button class="btn" id="ter" type="button" aria-pressed="true">영토</button>
+        <button class="btn edbtn" id="edit" type="button" aria-pressed="false">관리자 편집</button>
+      </div>
+      <div class="editbar" id="editbar" hidden>
+        <form id="edlogin" hidden>
+          <input id="edid" type="text" placeholder="관리자 아이디" autocomplete="username">
+          <input id="edpw" type="password" placeholder="비밀번호" autocomplete="current-password">
+          <button class="btn" type="submit">로그인</button>
+        </form>
+        <div id="edtools" hidden>
+          <button class="btn" id="edundo" type="button" disabled>되돌리기</button>
+          <button class="btn copy" id="edsave" type="button" disabled>저장 (모두에게 반영)</button>
+        </div>
+        <p class="edstat" id="edstat" role="status"></p>
       </div>
       <div class="mapwrap">
         <canvas id="cv"></canvas>
