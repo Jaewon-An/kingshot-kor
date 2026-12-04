@@ -15,6 +15,7 @@ const MAX_LAYOUT_BYTES = 1024 * 1024;
 const LAYOUTS = {
   '/api/layout': { key: 'current', prev: 'previous', stamp: 'updated_at', file: '/layouts/current.json' },
   '/api/v2/layout': { key: 'v2', prev: 'v2_previous', stamp: 'v2_updated_at', file: '/layouts/v2.json' },
+  '/api/spot/layout': { key: 'spot', prev: 'spot_previous', stamp: 'spot_updated_at', file: '/layouts/spot.json' },   // /spot (+ /spot/admin): started 2026-12-05 as a copy of the published v2
   '/api/sgd/layout': { key: 'sgd', prev: 'sgd_previous', stamp: 'sgd_updated_at', file: '/layouts/sgd.json' },
   '/api/sword/layout': { key: 'sword', prev: 'sword_previous', stamp: 'sword_updated_at', file: '/layouts/sword.json', valid: d => validSword(d) },
   '/api/castle/layout': { key: 'castle', prev: 'castle_previous', stamp: 'castle_updated_at', file: '/layouts/castle.json', valid: d => validCastle(d), auth: ['CASTLE_HASH', 'ADMIN_HASH'] },

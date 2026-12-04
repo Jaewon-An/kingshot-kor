@@ -17,7 +17,8 @@ const DIST = path.join(ROOT, 'dist');
 // war/ = /war, a shared Castle Battle note (English): why to swap out lightly injured troops, with the battle report screenshot (war/report.webp; the raw KakaoTalk jpg is not committed)
 // tri/ = /tri/ (the old /3대연맹전 address redirects here), the Tri-Alliance Clash command board (KO/EN, phase clock, score projection, roster from members.js)
 // banner/ = /banner/v1/ (KOR banner + territory map), /banner/v2/ (banner re-layout plan) and /banner/v3/ (outpost connection route, own v3.js); shared banner/banner.js (uses mapdata.js, v2/core.js, v2/plan.js, v2/guide.css)
-const PUBLIC = ['v1', 'v2', 'sgd', 'sword', 'castle', 'banner', 'war', 'tri', 'app.js', 'flags.js', 'style.css', 'mapdata.js', '_worker.js', 'layouts', '404.html'];
+// spot/ = /spot (자리배치도, seats only; same scripts as /v2, layout /api/spot/layout = layouts/spot.json), /spot/admin = the v2 editor on the spot layout
+const PUBLIC = ['v1', 'v2', 'spot', 'sgd', 'sword', 'castle', 'banner', 'war', 'tri', 'app.js', 'flags.js', 'style.css', 'mapdata.js', '_worker.js', 'layouts', '404.html'];
 
 await rm(DIST, { recursive: true, force: true });
 await mkdir(DIST);
@@ -26,6 +27,6 @@ for (const f of PUBLIC) await cp(path.join(ROOT, f), path.join(DIST, f), { recur
 // v1/index.html becomes the editor or the flag survey from its own path; <base href="/"> keeps its files at the root.
 // Cloudflare Pages serves v1/admin.html at /v1/admin, v1/flags.html at /v1/flags, v2/admin.html at /v2/admin (the v2 editor).
 const page = path.join(ROOT, 'v1', 'index.html');
-for (const out of ['v1/admin.html', 'v1/flags.html', 'v2/admin.html']) await cp(page, path.join(DIST, out));
+for (const out of ['v1/admin.html', 'v1/flags.html', 'v2/admin.html', 'spot/admin.html']) await cp(page, path.join(DIST, out));
 for (const out of ['castle2/index.html', 'castle/map.html']) await cp(path.join(ROOT, 'castle', 'index.html'), path.join(DIST, out));
-console.log(`dist/ ready: ${PUBLIC.join(', ')}, v1/admin.html, v1/flags.html, v2/admin.html, castle2/index.html, castle/map.html`);
+console.log(`dist/ ready: ${PUBLIC.join(', ')}, v1/admin.html, v1/flags.html, v2/admin.html, spot/admin.html, castle2/index.html, castle/map.html`);

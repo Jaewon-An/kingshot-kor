@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- /spot (자리배치도): /v2와 같은 페이지(v2/*.js·css 공유)에서 자리 배치만 보임(미배치·제외 인원, 깃발 순서·현황, 채팅 복사는 숨김). 배치는 /api/spot/layout (layouts/spot.json, 2026-12-05 v2 게시본에서 복사) -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e9ece6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111513" media="(prefers-color-scheme: dark)">
+<title>KOR 자리배치도</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/v2/guide.css">
+<style>/* 자리 배치만: guide.js가 여는 칸도 숨김 */ #unplaced, #excluded, #order, #real, #bn, details:has(> #bn), #copy, #copytext, #todolegend, #takelegend { display: none !important; }</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div>
+      <p class="eyebrow">KINGSHOT · 2382 KOR</p>
+      <h1>자리배치도</h1>
+      <p class="stamp" id="stamp"></p>
+    </div>
+    <dl class="facts" id="facts"></dl>
+  </header>
+
+  <p class="notice" id="notice" role="status">배치도를 불러오는 중…</p>
+
+  <div class="grid" id="main" hidden>
+    <aside class="panel">
+      <div class="finder">
+        <label for="q">내 자리 찾기</label>
+        <input id="q" type="search" enterkeyhint="search" placeholder="닉네임 · 자리 번호 · 좌표" autocomplete="off" spellcheck="false">
+        <p class="hint" id="qhint" role="status"></p>
+      </div>
+      <div class="card" id="card" hidden></div>
+      <div class="tbl"><table id="list"></table></div>
+      <details id="unplaced" open hidden>
+        <summary>미배치 인원 <span class="sumx" id="unsum"></span></summary>
+        <p class="hint">아직 자리가 없는 연맹원 · 묶음과 숫자는 기존 배치도의 줄·좌표</p>
+        <ul class="real" id="unlist"></ul>
+      </details>
+      <details id="excluded" open hidden>
+        <summary>배치 제외 인원 <span class="sumx" id="exsum"></span></summary>
+        <ul class="real" id="exlist"></ul>
+      </details>
+      <details>
+        <summary>깃발 설치 순서</summary>
+        <ol class="bn" id="bn"></ol>
+      </details>
+      <details id="order" hidden>
+        <summary>깃발 작업 순서 <span class="sumx" id="ordersum"></span></summary>
+        <p class="hint">번호 순서대로 설치하면 항상 본부와 이어집니다. 빨간 X 깃발만 꼭 철거하세요.</p>
+        <ol class="ord" id="orderlist"></ol>
+      </details>
+      <details id="real" hidden>
+        <summary>현재 설치된 연맹 깃발 <span class="sumx" id="realsum"></span></summary>
+        <ul class="real" id="reallist"></ul>
+      </details>
+      <button class="btn copy" id="copy" type="button">연맹 채팅용 텍스트 복사</button>
+      <textarea id="copytext" readonly hidden aria-label="복사용 텍스트"></textarea>
+    </aside>
+
+    <section class="mapcol">
+      <div class="mapbar">
+        <button class="btn" id="rot" type="button" aria-pressed="true">게임 시점</button>
+        <button class="btn" id="lbl" type="button" aria-pressed="true">이름·번호</button>
+        <button class="btn" id="ter" type="button" aria-pressed="true">영토</button>
+      </div>
+      <div class="mapwrap">
+        <canvas id="cv"></canvas>
+        <div class="tip" id="tip" hidden></div>
+        <div class="zoom">
+          <button class="btn" id="zin" type="button" aria-label="확대">＋</button>
+          <button class="btn" id="zout" type="button" aria-label="축소">－</button>
+          <button class="btn" id="fit" type="button" aria-label="전체 보기">전체</button>
+        </div>
+        <div class="readout" id="readout" role="status"></div>
+      </div>
+      <details class="legend" id="legend" open>
+        <summary>범례</summary>
+        <div class="keys">
+          <span><i style="background:var(--c-t2)"></i>곰덫2</span>
+          <span><i style="background:var(--c-t1)"></i>곰덫1</span>
+          <span><i style="background:var(--c-city2)"></i>곰덫2 참여 (1~3줄 전부)</span>
+          <span><i style="background:var(--c-city1)"></i>곰덫1 참여</span>
+          <span><i class="spare"></i>빈자리</span>
+          <span><i style="background:var(--c-banner)"></i>깃발</span>
+          <span id="todolegend" hidden><i class="todo"></i>설치할 깃발 (번호 = 설치 순서)</span>
+          <span id="takelegend" hidden><i class="take"></i>꼭 철거할 깃발</span>
+          <span><i class="terr"></i>연맹 영토</span>
+          <span><i class="line"></i>줄 경계</span>
+          <span><i style="background:var(--c-res)"></i>연맹 자원</span>
+          <span><i style="background:var(--c-hq)"></i>본부</span>
+          <span><i style="background:var(--m-fertile)"></i>옥토</span>
+          <span><i style="background:var(--m-node)"></i>자원지</span>
+          <span><i style="background:var(--m-mount)"></i>산</span>
+          <span><i style="background:var(--m-lake)"></i>호수</span>
+          <span><i style="background:var(--m-foreign)"></i>다른 연맹 영토</span>
+        </div>
+      </details>
+    </section>
+  </div>
+
+</div>
+<script src="/mapdata.js"></script>
+<script src="/v2/core.js"></script>
+<script src="/v2/plan.js"></script>
+<script src="/v2/flagplan.js"></script>
+<script src="/v2/guide.js"></script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 /* /v2 신규 자리 안내 — 원본: USB "code/x2/template.html" 스크립트.
+ * /spot(자리배치도, 페이지에서 자리 배치 외 칸은 숨김)도 이 스크립트: 주소가 /spot로 시작하면 /api/spot/layout(layouts/spot.json)을 씁니다.
  * 데이터는 게시본에서 매번 계산합니다: 신규 배치 /api/v2/layout, 이전 자리 /api/layout(기존 배치도).
  * 좌표는 게임 좌표(건물의 최소 X·Y 칸). 줄·거리·기준 곰덫 계산은 v2/plan.js(KSPlan)와 같습니다.
  * /v2: 연맹원 자리는 모두 닉네임, 빈자리는 자리 번호 (명단에도 번호로 나옴).
@@ -11,6 +12,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const KP = window.KSPlan, K = window.KSCore, G = 1200;
+  const VER = /^\/spot(\/|$)/.test(location.pathname) ? 'spot' : 'v2';   // /spot: the spot layout
   const cv = $('cv'), gx = cv.getContext('2d'), tip = $('tip');
   const xy = o => `X:${o.x} Y:${o.y}`;
   const f1 = v => v.toFixed(1);
@@ -51,7 +53,7 @@
   let alias = new Map();   // 기존 배치도 닉네임 → 신규 배치 닉네임 (layouts/v2-aliases.json)
   async function load() {
     let cur, old = null, map;
-    try { cur = await getJSON('/api/v2/layout', '/layouts/v2.json'); } catch (_) { fail('신규 배치도를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.'); return; }
+    try { cur = await getJSON(`/api/${VER}/layout`, `/layouts/${VER}.json`); } catch (_) { fail('신규 배치도를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.'); return; }
     if (!SHARE) try { old = await getJSON('/api/layout', '/layouts/current.json'); } catch (_) { /* 이전 자리 없이 표시 */ }
     if (!SHARE) try {
       const r = await fetch('/layouts/flags.json', { cache: 'no-cache' });
@@ -579,7 +581,7 @@
   function copyText() {
     const L = ['[신규 자리 배치] 서버 2382 KOR', `곰덫2(사냥 함정 2) ${xy(T2)} / 곰덫1(사냥 함정 1) ${xy(T1)}`, `깃발 ${banners.length}개 (순서대로): ` + banners.map((b, i) => `${i + 1})${b.x},${b.y}`).join(' ')];
     for (const gr of groups) { if (!gr.rows.length || gr.rows[0].kind === 'spare' || gr.rows[0].kind === 'res') continue; L.push(`■ ${gr.title}`); L.push(gr.rows.map(m => `${seatName(m)} ${m.x},${m.y}`).join(' / ')); }
-    L.push(`내 자리 찾기: ${location.origin}/v2/`);
+    L.push(`내 자리 찾기: ${location.origin}/${VER}/`);
     return L.join('\n');
   }
   $('copy')?.addEventListener('click', () => {

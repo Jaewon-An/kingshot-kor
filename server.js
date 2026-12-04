@@ -12,6 +12,7 @@ const ROOT = __dirname;
 const LAYOUT_FILES = {
   '/api/layout': path.join(ROOT, 'layouts', 'current.json'),
   '/api/v2/layout': path.join(ROOT, 'layouts', 'v2.json'),
+  '/api/spot/layout': path.join(ROOT, 'layouts', 'spot.json'),
   '/api/sgd/layout': path.join(ROOT, 'layouts', 'sgd.json'),
   '/api/sword/layout': path.join(ROOT, 'layouts', 'sword.json'),
   '/api/castle/layout': path.join(ROOT, 'layouts', 'castle.json'),
@@ -97,7 +98,7 @@ const REDIRECTS = {
   '/tri': '/tri/', '/3%EB%8C%80%EC%97%B0%EB%A7%B9%EC%A0%84': '/tri/', '/3%EB%8C%80%EC%97%B0%EB%A7%B9%EC%A0%84/': '/tri/',   // 3대 연맹전 (Tri-Alliance Clash) board; the old Korean address goes to /tri/
 };
 // v1/index.html serves all of these (the page picks its mode from the path, like the copies tools/build-dist.mjs makes)
-const V1_PAGES = ['/v1', '/v1/', '/v1/index.html', '/v1/admin', '/v1/admin/', '/v1/admin.html', '/v1/flags', '/v1/flags/', '/v1/flags.html', '/v2/admin', '/v2/admin/', '/v2/admin.html'];
+const V1_PAGES = ['/v1', '/v1/', '/v1/index.html', '/v1/admin', '/v1/admin/', '/v1/admin.html', '/v1/flags', '/v1/flags/', '/v1/flags.html', '/v2/admin', '/v2/admin/', '/v2/admin.html', '/spot/admin', '/spot/admin/', '/spot/admin.html'];
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -200,7 +201,7 @@ http.createServer((req, res) => {
   }
   const to = REDIRECTS[url.pathname];
   if (to) { res.writeHead(302, { Location: to + url.search }); return res.end(); }
-  const PAGES = { '/v2': '/v2/index.html', '/v2/': '/v2/index.html', '/v2/plan': '/v2/plan.html', '/v2/map': '/v2/map.html', '/sgd': '/sgd/index.html', '/sgd/': '/sgd/index.html', '/sword': '/sword/index.html', '/sword/': '/sword/index.html', '/castle': '/castle/index.html', '/castle/': '/castle/index.html', '/castle2': '/castle/index.html', '/castle2/': '/castle/index.html', '/castle2/index.html': '/castle/index.html', '/castle/kor': '/castle/kor.html', '/castle/kor/': '/castle/kor.html', '/castle/map': '/castle/index.html', '/castle/map/': '/castle/index.html', '/castle/map.html': '/castle/index.html', '/banner/v1': '/banner/v1/index.html', '/banner/v1/': '/banner/v1/index.html', '/banner/v2': '/banner/v2/index.html', '/banner/v2/': '/banner/v2/index.html', '/war': '/war/index.html', '/war/': '/war/index.html', '/banner/v3': '/banner/v3/index.html', '/banner/v3/': '/banner/v3/index.html', '/banner/v3/final': '/banner/v3/final/index.html', '/banner/v3/final/': '/banner/v3/final/index.html', '/banner/v4': '/banner/v4/index.html', '/banner/v4/': '/banner/v4/index.html' };
+  const PAGES = { '/v2': '/v2/index.html', '/v2/': '/v2/index.html', '/v2/plan': '/v2/plan.html', '/v2/map': '/v2/map.html', '/spot': '/spot/index.html', '/spot/': '/spot/index.html', '/sgd': '/sgd/index.html', '/sgd/': '/sgd/index.html', '/sword': '/sword/index.html', '/sword/': '/sword/index.html', '/castle': '/castle/index.html', '/castle/': '/castle/index.html', '/castle2': '/castle/index.html', '/castle2/': '/castle/index.html', '/castle2/index.html': '/castle/index.html', '/castle/kor': '/castle/kor.html', '/castle/kor/': '/castle/kor.html', '/castle/map': '/castle/index.html', '/castle/map/': '/castle/index.html', '/castle/map.html': '/castle/index.html', '/banner/v1': '/banner/v1/index.html', '/banner/v1/': '/banner/v1/index.html', '/banner/v2': '/banner/v2/index.html', '/banner/v2/': '/banner/v2/index.html', '/war': '/war/index.html', '/war/': '/war/index.html', '/banner/v3': '/banner/v3/index.html', '/banner/v3/': '/banner/v3/index.html', '/banner/v3/final': '/banner/v3/final/index.html', '/banner/v3/final/': '/banner/v3/final/index.html', '/banner/v4': '/banner/v4/index.html', '/banner/v4/': '/banner/v4/index.html' };
   PAGES['/banner/v4/review'] = PAGES['/banner/v4/review/'] = '/banner/v4/review/index.html';
   PAGES['/tri/'] = '/tri/index.html';   // /tri (Tri-Alliance Clash board)
   const page = V1_PAGES.includes(url.pathname) ? '/v1/index.html' : PAGES[url.pathname] || url.pathname;

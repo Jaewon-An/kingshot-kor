@@ -27,8 +27,10 @@ const ROTATE_ANGLE = Math.PI / 4;
 const WORLD_SIZE = MAP_SIZE * TILE_SIZE;
 // `/v2/admin` is this editor for the v2 layout (new seats around the bear traps in the fertile land):
 // its own published copy (api/v2/layout), its own draft; the public /v2 page is v2/guide.js.
-const V2 = /^\/v2(\/|$)/.test(location.pathname);
-const STORAGE_KEY = V2 ? 'ks-sim-objects-v2' : 'ks-sim-objects-v1';
+const SPOT = /^\/spot(\/|$)/.test(location.pathname);   // /spot/admin: same editor as /v2/admin on its own layout (api/spot/layout)
+const V2 = SPOT || /^\/v2(\/|$)/.test(location.pathname);
+const VER = SPOT ? 'spot' : 'v2';
+const STORAGE_KEY = V2 ? `ks-sim-objects-${VER}` : 'ks-sim-objects-v1';
 const KID_KEY = 'ks-sim-kid';
 const DEFAULT_KID = '2382';
 // Live castle positions from kingshotstats are switched off: the site serves only the saved layout.
@@ -37,8 +39,8 @@ const LIVE_ENABLED = false;
 const ADMIN = /\/admin(\.html)?\/?$/.test(location.pathname);
 const READONLY = !ADMIN;
 const BASE = new URL('.', document.currentScript.src);
-const PUBLISHED_LAYOUT = new URL(V2 ? 'layouts/v2.json' : 'layouts/current.json', BASE).href;
-const LAYOUT_API = V2 ? 'v2/layout' : 'layout';
+const PUBLISHED_LAYOUT = new URL(V2 ? `layouts/${VER}.json` : 'layouts/current.json', BASE).href;
+const LAYOUT_API = V2 ? `${VER}/layout` : 'layout';
 
 const TEMPLATES = {
   'Player':  { color: '#EFFFF3', w: 2, h: 2, type: 'one-tone', kind: 'city' },
@@ -1626,10 +1628,12 @@ function startAdmin() {
 }
 if (V2) {
   document.body.classList.add('v2');
-  document.title = '킹샷 배치 시뮬레이터 · v2 신규 자리';
-  document.querySelector('.admin-badge').textContent = '관리자 · v2 신규 자리';
+  document.title = `킹샷 배치 시뮬레이터 · ${SPOT ? "자리배치도 (/spot)" : "v2 신규 자리"}`;
+  document.querySelector('.admin-badge').textContent = `관리자 · ${SPOT ? "자리배치도 (/spot)" : "v2 신규 자리"}`;
   const back = document.querySelector('#login-form a');
-  back.href = '/v2/';
+  back.href = `/${VER}/`;
+  const guide = document.querySelector('a.btn-link[href="/v2/"]');
+  if (guide) guide.href = `/${VER}/`;
   back.textContent = '신규 자리 안내로 가기';
 }
 
