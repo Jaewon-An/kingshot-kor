@@ -307,6 +307,7 @@
   // ---------- 보기 ----------
   const view = { cx: 0, cy: 0, s: 14, rot: true, names: true, terr: true, pick: null, cur: null, flag: null };
   const realAt = new Map();
+  let drag = null;   // /spot 관리자 편집: 끌고 있는 자리 { seat, dx, dy, id, moved, t: 놓을 곳 }
   const SQ = Math.SQRT1_2;
   function mat(w, h) {
     const s = view.s, cx = view.cx, cy = view.cy;
@@ -393,6 +394,15 @@
     }
     if (view.cur) { gx.strokeStyle = C['m-edge']; gx.lineWidth = 2 / s; gx.strokeRect(view.cur.x, view.cur.y, 1, 1); }
     if (view.pick) { const p = view.pick; gx.strokeStyle = C['c-pick']; gx.lineWidth = 4 / s; gx.strokeRect(p.x - 0.2, p.y - 0.2, 2.4, 2.4); }
+    if (drag && drag.moved && drag.t) { // 끌고 있는 자리: 놓을 곳 미리 보기 (빨강 = 놓을 수 없음)
+      const t = drag.t, a = drag.seat, col = t.err ? C['bad'] : C['c-pick'];
+      gx.strokeStyle = col; gx.lineWidth = 3 / s;
+      if (t.seat) { gx.setLineDash([4 / s, 3 / s]); gx.strokeRect(t.seat.x - 0.25, t.seat.y - 0.25, 2.5, 2.5); gx.setLineDash([]); }
+      else if (!t.same) {
+        gx.globalAlpha = 0.6; box(t, 2, a.kind === 'spare' ? C['c-spare'] : a.g === 1 ? C['c-city1'] : C['c-city2'], 0.08); gx.globalAlpha = 1;
+        gx.strokeRect(t.x - 0.1, t.y - 0.1, 2.2, 2.2);
+      }
+    }
     if (view.mark) { const p = view.mark; gx.strokeStyle = C['c-pick']; gx.lineWidth = 4 / s; gx.beginPath(); gx.arc(p.x + 0.5, p.y + 0.5, 1.6, 0, Math.PI * 2); gx.stroke(); gx.strokeRect(p.x, p.y, 1, 1); }
     // 글자
     gx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -413,6 +423,7 @@
       spare.forEach(sp => label(sp, 2, String(sp.no), px, C['c-spare']));
       fixed.forEach(r => label(r, 2, SHARE ? String(r.no) : r.n, px, C['on-obj'], cellW));
     }
+    if (drag && drag.moved && drag.t && !drag.t.seat && !drag.t.same) label(drag.t, 2, drag.seat.kind === 'spare' ? '빈자리' : drag.seat.n, Math.min(12, Math.max(9, s * 0.42)), C['on-obj'], cellW);
     if (s >= 10 && !SHARE) banners.forEach((b, i) => label(b, 1, String(i + 1), Math.min(11, s * 0.55), b.built ? C['on-obj'] : C['c-banner']));
     const big = Math.min(15, Math.max(10, s * 0.75));
     label(T2, 3, '덫2', big, C['on-obj']); label(T1, 3, '덫1', big, C['on-obj']); label(HQ, 3, '본부', big, C['on-obj']);
@@ -474,10 +485,31 @@
 
   // ---------- 지도 조작 ----------
   const ptrs = new Map(); let pinch = null, downAt = null;
-  cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ } ptrs.set(e.pointerId, { x: e.offsetX, y: e.offsetY }); downAt = { x: e.offsetX, y: e.offsetY }; cv.classList.add('drag'); });
+  cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ } ptrs.set(e.pointerId, { x: e.offsetX, y: e.offsetY }); downAt = { x: e.offsetX, y: e.offsetY }; cv.classList.add('drag');
+    if (ptrs.size > 1) { if (drag) { drag = null; say('끌기를 멈췄습니다'); draw(); } return; }   // 두 손가락 = 확대·축소
+    if (edit.on && kind && tokenOk(token)) {
+      const w = toWorld(e.offsetX, e.offsetY), h = objAt.get(Math.floor(w.y) * G + Math.floor(w.x));
+      if (h && isEditSeat(h.o)) drag = { seat: h.o, dx: w.x - h.o.x, dy: w.y - h.o.y, id: e.pointerId, moved: false, t: null };
+    }
+  });
   cv.addEventListener('pointermove', e => {
     if (!kind) return;
     const prev = ptrs.get(e.pointerId);
+    if (prev && drag && drag.id === e.pointerId) {   // 자리 끌기: 지도는 그대로, 놓을 곳 미리 보기
+      const cur = { x: e.offsetX, y: e.offsetY };
+      if (!drag.moved && Math.hypot(cur.x - downAt.x, cur.y - downAt.y) <= 5) return;
+      if (!drag.moved) { drag.moved = true; tip.hidden = true; edit.sel = drag.seat.o; view.pick = drag.seat; $('card').hidden = true; }
+      downAt = null;
+      const w = toWorld(cur.x, cur.y), x = Math.round(w.x - drag.dx), y = Math.round(w.y - drag.dy);
+      const h = objAt.get(Math.floor(w.y) * G + Math.floor(w.x));
+      const t = dropTarget(drag.seat, x, y, h && h.o);
+      if (!drag.t || t.seat !== drag.t.seat || t.x !== drag.t.x || t.y !== drag.t.y) {
+        drag.t = t;
+        say(t.err || (t.seat ? `${seatLabel(drag.seat)} ↔ ${seatLabel(t.seat)} 맞바꾸기 — 여기서 놓으세요` : t.same ? '원래 자리' : `${seatLabel(drag.seat)} → X:${t.x} Y:${t.y} — 여기서 놓으세요`), !!t.err);
+        draw();
+      }
+      ptrs.set(e.pointerId, cur); return;
+    }
     if (prev) {
       const cur = { x: e.offsetX, y: e.offsetY };
       if (downAt && Math.hypot(cur.x - downAt.x, cur.y - downAt.y) > 5) { downAt = null; tip.hidden = true; }
@@ -492,13 +524,23 @@
   });
   const up = e => {
     ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null;
+    if (drag && drag.id === e.pointerId) {
+      const d = drag; drag = null; draw();
+      if (d.moved) {
+        if (!ptrs.size) cv.classList.remove('drag');
+        downAt = null;
+        if (e.type === 'pointercancel' || !d.t) { edit.sel = d.seat.o; select(d.seat, false); say('끌기를 취소했습니다'); }
+        else editDrop(d.seat, d.t);
+        return;
+      }
+    }
     if (!ptrs.size) {
       cv.classList.remove('drag');
       if (downAt && kind) {
         const o = hover(e.offsetX, e.offsetY);
         // 손가락으로 누르면 말풍선이 손에 가리므로 지도 아래 안내 줄로만 보여 줌
         if (e.pointerType !== 'mouse') tip.hidden = true;
-        if (edit.on) { if (tokenOk(token)) editTap(e.offsetX, e.offsetY, o); else say('관리자 로그인 후 편집할 수 있습니다', true); }
+        if (edit.on) { if (tokenOk(token)) editTap(o); else say('관리자 로그인 후 편집할 수 있습니다', true); }
         else if (isSeat(o)) select(o, false);
         else if (SHARE) { const w = toWorld(e.offsetX, e.offsetY); markAt(Math.floor(w.x), Math.floor(w.y), o); }
       }
@@ -605,7 +647,7 @@
   });
 
   // ---------- /spot 관리자 편집: 자리 옮기기·맞바꾸기 → 저장(게시) ----------
-  // 도시·빈자리를 누르고 → 다른 자리를 누르면 이름 맞바꾸기, 빈 땅을 누르면 그 칸(누른 칸 = 도시의 X·Y 최소 칸)으로 옮기기
+  // 도시·빈자리를 끌어서 → 다른 자리에 놓으면 이름 맞바꾸기, 빈 땅에 놓으면 그 칸으로 옮기기 (놓은 뒤 확인 창: 확인 = 이동, 취소 = 그대로)
   const TOKEN_KEY = 'ks-admin-token';   // /v1·/v2·/spot 관리자 편집기(app.js)와 같은 로그인
   const tokenOk = t => !!t && Number(String(t).split('.')[0]) > Date.now();
   let token = null;
@@ -626,34 +668,44 @@
     build({ list: edit.list, stamp: edit.stamp }, oldCache, mapCache);
     say(msg + ' — 저장을 눌러야 모두에게 반영됩니다');
   }
-  function editTap(sx, sy, o) {
-    const w = toWorld(sx, sy), x = Math.floor(w.x), y = Math.floor(w.y);
-    const seat = o && (o.kind === 'city' || o.kind === 'spare') ? o : null;
-    if (!edit.sel) {
-      if (!seat) { say('옮길 도시나 빈자리를 먼저 누르세요'); return; }
-      edit.sel = seat.o; select(seat, false);
-      say(`${seat.kind === 'spare' ? '빈자리 ' + seat.no : seat.n} 선택 — 바꿀 자리나 옮길 빈 땅을 누르세요 (같은 자리를 다시 누르면 취소)`);
-      return;
+  function editTap(o) {   // 누르기만 하면 그 자리 정보만 보임 (옮기기는 끌어서)
+    const seat = isEditSeat(o) ? o : null;
+    if (!seat) { edit.sel = null; view.pick = null; $('card').hidden = true; draw(); say('도시나 빈자리를 끌어서 옮기세요'); return; }
+    edit.sel = seat.o; select(seat, false); say(`${seatLabel(seat)} — 끌어서 다른 자리나 빈 땅에 놓으세요`);
+  }
+  const isEditSeat = o => !!o && (o.kind === 'city' || o.kind === 'spare');
+  const seatLabel = m => m.kind === 'spare' ? '빈자리 ' + m.no : m.n;
+  // 놓을 곳 판정: 다른 자리 위 = 맞바꾸기, 빈 땅 = 2×2가 모두 땅이고 다른 기물(자기 자신 빼고)·다른 연맹 영토가 없어야 함
+  function dropTarget(a, x, y, under) {
+    if (isEditSeat(under) && under !== a) {
+      if (a.kind === 'spare' && under.kind === 'spare') return { seat: under, err: '빈자리끼리는 바꿀 필요가 없습니다' };
+      return { seat: under, err: '' };
     }
-    const a = seatOf(edit.sel);
-    if (seat && seat.o === edit.sel) { edit.sel = null; view.pick = null; $('card').hidden = true; draw(); say('선택을 취소했습니다'); return; }
-    if (seat) {
-      if (a.kind === 'spare' && seat.kind === 'spare') { edit.sel = seat.o; select(seat, false); say(`빈자리 ${seat.no} 선택`); return; }
-      const na = a.o.nickname, nb = seat.o.nickname;
-      change(() => { a.o.nickname = nb; seat.o.nickname = na; edit.sel = seat.o; },
-        `${a.kind === 'spare' ? '빈자리' : na} ↔ ${seat.kind === 'spare' ? '빈자리' : nb} 맞바꿈 (${xy(a)} · ${xy(seat)})`);
-      return;
-    }
-    // 빈 땅으로 옮기기: 2×2가 모두 땅이고 다른 기물(자기 자신 빼고)·다른 연맹 영토가 없어야 함
+    if (x === a.x && y === a.y) return { x, y, err: '', same: true };
     for (let yy = y; yy < y + 2; yy++) for (let xx = x; xx < x + 2; xx++) {
       const h = objAt.get(yy * G + xx);
-      if (h && h.o !== a) { say(`X:${x} Y:${y}에는 놓을 수 없습니다 — ${h.o.kind === 'banner' ? '깃발' : h.o.n || '다른 기물'}과 겹침`, true); return; }
+      if (h && h.o !== a) return { x, y, err: `X:${x} Y:${y}에는 놓을 수 없습니다 — ${h.o.kind === 'banner' ? '깃발' : h.o.n || '다른 기물'}과 겹침` };
       const k = kindAt(xx, yy);
-      if (k) { say(`X:${x} Y:${y}에는 놓을 수 없습니다 — ${['', '산', '호수', '자원지', '구조물'][k]}`, true); return; }
-      if (inForeign(xx, yy)) { say(`X:${x} Y:${y}에는 놓을 수 없습니다 — 다른 연맹 영토`, true); return; }
+      if (k) return { x, y, err: `X:${x} Y:${y}에는 놓을 수 없습니다 — ${['', '산', '호수', '자원지', '구조물'][k]}` };
+      if (inForeign(xx, yy)) return { x, y, err: `X:${x} Y:${y}에는 놓을 수 없습니다 — 다른 연맹 영토` };
     }
-    const from = xy(a);
-    change(() => { a.o.tx = G - y - 2; a.o.ty = G - x - 2; }, `${a.kind === 'spare' ? '빈자리' : a.n} ${from} → X:${x} Y:${y}`);
+    return { x, y, err: '' };
+  }
+  // 놓은 뒤: 확인 창에서 '확인' = 이동(맞바꾸기), '취소' = 원래 자리 그대로
+  function editDrop(a, t) {
+    const cancel = msg => { edit.sel = a.o; select(a, false); say(msg, !!t.err); };
+    if (t.err) { cancel(t.err + ' — 원래 자리로 돌아갑니다'); alert(t.err); return; }
+    if (t.same) { cancel('같은 자리에 놓았습니다'); return; }
+    if (t.seat) {
+      const b = t.seat, na = a.o.nickname, nb = b.o.nickname;
+      const msg = `${a.kind === 'spare' ? '빈자리' : na} ↔ ${b.kind === 'spare' ? '빈자리' : nb} 맞바꿈 (${xy(a)} · ${xy(b)})`;
+      if (!confirm(`${msg}\n\n자리를 맞바꿀까요?`)) { cancel('맞바꾸기를 취소했습니다'); return; }
+      change(() => { a.o.nickname = nb; b.o.nickname = na; edit.sel = b.o; }, msg);
+      return;
+    }
+    const msg = `${seatLabel(a)} ${xy(a)} → X:${t.x} Y:${t.y}`;
+    if (!confirm(`${msg}\n\n이 칸으로 옮길까요?`)) { cancel('옮기기를 취소했습니다'); return; }
+    change(() => { a.o.tx = G - t.y - 2; a.o.ty = G - t.x - 2; edit.sel = a.o; }, msg);
   }
   async function login() {
     const id = $('edid').value.trim(), pw = $('edpw').value;
@@ -670,7 +722,7 @@
     edit.on = on; $('edit').setAttribute('aria-pressed', String(on)); document.body.classList.toggle('editing', on);
     $('editbar').hidden = !on;
     $('edlogin').hidden = !on || tokenOk(token); $('edtools').hidden = !on || !tokenOk(token);
-    if (on && tokenOk(token)) say('도시나 빈자리를 누르세요. 다른 자리를 누르면 맞바꾸고, 빈 땅을 누르면 그 칸으로 옮깁니다.');
+    if (on && tokenOk(token)) say('도시나 빈자리를 끌어서 다른 자리에 놓으면 맞바꾸고, 빈 땅에 놓으면 그 칸으로 옮깁니다. 지도는 빈 곳을 끌어 움직입니다.');
     else if (on) say('관리자 로그인 후 편집할 수 있습니다');
     if (!on) { edit.sel = null; view.pick = null; draw(); }
     if (on) { $('edundo').disabled = !edit.undo.length; $('edsave').disabled = !edit.dirty; }
@@ -699,7 +751,7 @@
         $('edundo').disabled = true; $('edsave').disabled = true; say('저장했습니다 — 모두에게 반영됨');
       } catch (_) { say('서버에 연결하지 못했습니다 — 저장되지 않았습니다', true); }
     });
-    addEventListener('keydown', e => { if (e.key === 'Escape' && edit.on && edit.sel) { edit.sel = null; view.pick = null; $('card').hidden = true; draw(); say('선택을 취소했습니다'); } });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && drag) { drag = null; draw(); say('끌기를 취소했습니다'); return; } if (e.key === 'Escape' && edit.on && edit.sel) { edit.sel = null; view.pick = null; $('card').hidden = true; draw(); say('선택을 취소했습니다'); } });
     addEventListener('beforeunload', e => { if (edit.dirty) { e.preventDefault(); e.returnValue = ''; } });
   }
 

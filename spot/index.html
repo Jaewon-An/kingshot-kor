@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- /spot (자리배치도): '관리자 편집' = 로그인 후 지도에서 자리 맞바꾸기·옮기기 → 저장(PUT /api/spot/layout, v2/guide.js). /v2와 같은 페이지(v2/*.js·css 공유)에서 자리 배치만 보임(미배치·제외 인원, 깃발 순서·현황, 채팅 복사는 숨김). 배치는 /api/spot/layout (layouts/spot.json, 2026-12-05 v2 게시본에서 복사) -->
+<!-- /spot (자리배치도): '관리자 편집' = 로그인 후 지도에서 자리를 끌어 맞바꾸기·옮기기(놓은 뒤 확인 창) → 저장(PUT /api/spot/layout, v2/guide.js). /v2와 같은 페이지(v2/*.js·css 공유)에서 자리 배치만 보임(미배치·제외 인원, 깃발 순서·현황, 채팅 복사는 숨김). 배치는 /api/spot/layout (layouts/spot.json, 2026-12-05 v2 게시본에서 복사) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -20,7 +20,8 @@
   .editbar .btn:disabled { opacity: .45; cursor: default; }
   .edstat { margin: 0; font-size: .85rem; line-height: 1.35; flex: 1 1 100%; height: 2.7em; overflow: hidden; }   /* 높이 고정: 안내 글 길이로 지도가 밀리지 않게 */
   .edstat.bad { color: var(--bad, #c0392b); font-weight: 600; }
-  body.editing #cv { cursor: crosshair; }</style>
+  body.editing #cv { cursor: grab; }
+  body.editing #cv.drag { cursor: grabbing; }</style>
 </head>
 <body>
 <div class="page">
