@@ -185,9 +185,19 @@
   "h": 2,
   "type": "one-tone",
   "color": "#0F461E",
+  "tx": 482,
+  "ty": 685,
+  "nickname": "개척자"
+ },
+ {
+  "name": "연맹자원",
+  "w": 2,
+  "h": 2,
+  "type": "one-tone",
+  "color": "#0F461E",
   "tx": 475,
   "ty": 670,
-  "nickname": "개척자"
+  "nickname": "파수꾼"
  },
  {
   "name": "Player",
@@ -738,16 +748,6 @@
   "tx": 469,
   "ty": 680,
   "nickname": "빈자리 23"
- },
- {
-  "name": "Player",
-  "w": 2,
-  "h": 2,
-  "type": "one-tone",
-  "color": "#EFFFF3",
-  "tx": 487,
-  "ty": 680,
-  "nickname": "빈자리 24"
  },
  {
   "name": "Player",
@@ -1985,8 +1985,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 482,
-  "ty": 685,
+  "tx": 487,
+  "ty": 680,
   "nickname": "oldfuture"
  },
  {

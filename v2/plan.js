@@ -10,7 +10,7 @@
   const T1_NAME = '사냥 함정 1', T2_NAME = '사냥 함정 2';
   const isSpare = n => !n || n === 'Player' || /^빈자리/.test(n);
   // 이용자가 아닌 성 — 연맹원으로 세지 않음. v2에서는 연맹 건물(연맹자원)로 두되 자리 번호는 차지함(fixed)
-  const NON_MEMBERS = new Set(['개척자']);
+  const NON_MEMBERS = new Set(['개척자', '파수꾼']);
   const isNonMember = n => NON_MEMBERS.has(String(n || '').trim());
 
   // 사이트 기물 → 게임 좌표. 깃발·본부는 가운데 핵심 칸(1×1, 3×3) 기준
