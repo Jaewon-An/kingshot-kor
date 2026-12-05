@@ -59,7 +59,7 @@
     if (edit.list) cur = { list: edit.list, stamp: edit.stamp };
     else try { cur = await getJSON(`/api/${VER}/layout`, `/layouts/${VER}.json`); } catch (_) { fail('신규 배치도를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.'); return; }
     if (loadedOnce) { old = oldCache; map = mapCache; return build(cur, old, map); }
-    if (!SHARE) try { old = await getJSON('/api/layout', '/layouts/current.json'); } catch (_) { /* 이전 자리 없이 표시 */ }
+    if (!SHARE && VER !== 'spot') try { old = await getJSON('/api/layout', '/layouts/current.json'); } catch (_) { /* 이전 자리 없이 표시 */ }
     // /spot은 배치 자체가 게임 현행이라 예전 깃발 조사(철거 X·미설치 빈 칸)를 쓰지 않는다
     if (!SHARE && VER !== 'spot') try {
       const r = await fetch('/layouts/flags.json', { cache: 'no-cache' });
@@ -190,7 +190,7 @@
     if (SHARE) $('list').innerHTML = '<thead><tr><th>자리</th><th>좌표</th><th></th></tr></thead>' + groups.map((gr, gi) =>
       `<tbody data-g="${gi}"><tr class="grp"><td colspan="3">${esc(gr.title)} · ${gr.rows.length}</td></tr>` +
       gr.rows.map(m => `<tr class="row" data-id="${m.id}" data-no="${m.no}" data-xy="${m.x},${m.y}" data-k=""><td class="nm mono"><span class="tag" style="background:var(${tagOf(m)})"></span>${m.no}</td><td class="mono">${xy(m)}</td><td>${m.kind === 'spare' ? '<span class="nw">빈자리</span>' : m.kind === 'res' ? `<span class="nw">연맹 건물 ${esc(m.n)}</span>` : ''}</td></tr>`).join('') + '</tbody>').join('');
-    else $('list').innerHTML = `<thead><tr><th>닉네임</th><th>신규 좌표</th>${migrated ? '' : '<th>이전 좌표</th>'}</tr></thead>` + groups.map((gr, gi) =>
+    else $('list').innerHTML = `<thead><tr><th>닉네임</th><th>${VER === 'spot' ? '좌표' : '신규 좌표'}</th>${migrated ? '' : '<th>이전 좌표</th>'}</tr></thead>` + groups.map((gr, gi) =>
       `<tbody data-g="${gi}"><tr class="grp"><td colspan="3">${esc(gr.title)} · ${gr.rows.length}</td></tr>` +
       gr.rows.map(m => `<tr class="row" data-id="${m.id}" data-no="${m.no}" data-xy="${m.x},${m.y}" data-k="${m.named || m.kind === 'res' ? esc(norm(m.n)) : ''}"><td class="nm"><span class="tag" style="background:var(${tagOf(m)})"></span>${esc(seatName(m))}</td><td class="mono">${xy(m)}</td>${migrated ? '' : `<td class="mono">${oldCell(m)}</td>`}</tr>`).join('') + '</tbody>').join('');
     if ($('bn')) $('bn').innerHTML = banners.map(b => `<li>${b.x},${b.y}</li>`).join('');
