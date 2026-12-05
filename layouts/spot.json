@@ -185,8 +185,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#0F461E",
-  "tx": 482,
-  "ty": 685,
+  "tx": 477,
+  "ty": 666,
   "nickname": "개척자"
  },
  {
@@ -665,9 +665,9 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 477,
-  "ty": 666,
-  "nickname": "빈자리 14"
+  "tx": 487,
+  "ty": 680,
+  "nickname": "빈자리 24"
  },
  {
   "name": "Player",
@@ -1985,8 +1985,8 @@
   "h": 2,
   "type": "one-tone",
   "color": "#EFFFF3",
-  "tx": 487,
-  "ty": 680,
+  "tx": 482,
+  "ty": 685,
   "nickname": "oldfuture"
  },
  {
