@@ -60,7 +60,8 @@
     else try { cur = await getJSON(`/api/${VER}/layout`, `/layouts/${VER}.json`); } catch (_) { fail('신규 배치도를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.'); return; }
     if (loadedOnce) { old = oldCache; map = mapCache; return build(cur, old, map); }
     if (!SHARE) try { old = await getJSON('/api/layout', '/layouts/current.json'); } catch (_) { /* 이전 자리 없이 표시 */ }
-    if (!SHARE) try {
+    // /spot은 배치 자체가 게임 현행이라 예전 깃발 조사(철거 X·미설치 빈 칸)를 쓰지 않는다
+    if (!SHARE && VER !== 'spot') try {
       const r = await fetch('/layouts/flags.json', { cache: 'no-cache' });
       if (r.ok) { survey = await r.json(); real = survey.flags.map((f, i) => ({ x: f.x, y: f.y, n: f.name, area: f.area || '', src: f.src || '', id: 'f' + i, kind: 'real' })); }
     } catch (_) { /* 현재 깃발 없이 표시 */ }
