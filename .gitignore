@@ -20,3 +20,8 @@ dist/
 screenshot/
 
 node_modules/
+
+# 카톡으로 받은 원본 자료 (스크린샷·명단)
+castle/KakaoTalk_*.jpg
+war/KakaoTalk_*.jpg
+castle/인원.txt
