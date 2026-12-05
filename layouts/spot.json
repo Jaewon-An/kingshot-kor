@@ -185,16 +185,6 @@
   "h": 2,
   "type": "one-tone",
   "color": "#0F461E",
-  "tx": 477,
-  "ty": 666,
-  "nickname": "개척자"
- },
- {
-  "name": "연맹자원",
-  "w": 2,
-  "h": 2,
-  "type": "one-tone",
-  "color": "#0F461E",
   "tx": 475,
   "ty": 670,
   "nickname": "파수꾼"
@@ -658,6 +648,16 @@
   "tx": 473,
   "ty": 692,
   "nickname": "빈자리 12"
+ },
+ {
+  "name": "연맹자원",
+  "w": 2,
+  "h": 2,
+  "type": "one-tone",
+  "color": "#0F461E",
+  "tx": 477,
+  "ty": 666,
+  "nickname": "개척자"
  },
  {
   "name": "Player",
